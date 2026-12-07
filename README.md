@@ -51,7 +51,7 @@ Se documentarán las herramientas elegidas indicando su finalidad y la fase del 
 
 | Herramienta | Categoría | Finalidad |
 |---|---|---|
-| Pendiente | Pendiente | Pendiente |
+| ChatGPT (versión web) | Asistente conversacional de IA | Apoyo en consultas técnicas, investigación y resolución de dudas. |
 | Pendiente | Pendiente | Pendiente |
 | Pendiente | Pendiente | Pendiente |
 
@@ -102,6 +102,7 @@ Se documentarán los siguientes aspectos:
 
 | Fecha | Herramienta | Tarea realizada | Resultado y observaciones |
 |---|---|---|---|
+| 07/12/2026 | ChatGPT | Preparación del README y estructura inicial del proyecto. | Se generó una estructura basada en el enunciado, dejando pendientes los datos aún no definidos. |
 | Pendiente | Pendiente | Pendiente | Pendiente |
 
 ## 11. Verificación y demostración
