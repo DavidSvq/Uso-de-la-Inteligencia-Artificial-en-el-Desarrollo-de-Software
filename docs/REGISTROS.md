@@ -425,3 +425,79 @@ Ejecutadas con `uv run python ...`:
 
 ### Prompts e instrucciones relevantes
 - Prompt del usuario (tarea Fase 5): solicitó implementar entrenamiento en `training.py` (episodios, reinicio al inicio, límite 100 movimientos, máximo 2000 episodios, actualización epsilon con mecanismo aprobado, parada anticipada por 100 éxitos consecutivos, evaluación por explotación sin modificar Q/parámetros, estadísticas, nueva Q por laberinto), pruebas, sin GUI/visualización/deps nuevas, sin modificar fases anteriores salvo necesidad justificada, y preparar propuestas de actualización de `docs/REGISTROS.md` y `docs/BITACORA.md` sin modificarlas hasta autorización.
+
+---
+
+## Registro 10 – FASE 6 / Implementación de la visualización (visualization.py)
+
+- **Fase y tarea:** Fase 6 – Implementación de la interfaz gráfica mediante Pygame.
+- **Fecha:** 2026-12-08.
+- **Herramientas utilizadas:** OpenCode (programación agéntica), uv, Python 3.13.7, Pygame 2.6.1, NumPy 2.5.5, unittest (stdlib), controlador de vídeo dummy de Pygame para pruebas.
+- **Modelo de IA utilizado:** Big Pickle (`big-pickle`).
+- **Proveedor:** opencode.
+- **Modalidad de acceso:** no verificable/no disponible.
+
+### Archivos creados, modificados o eliminados
+- **Modificados:** `visualization.py`.
+- **Creados:** `tests/test_visualization.py`.
+- **No modificados:** `maze.py`, `agent.py`, `training.py`, `main.py`, `docs/REGISTROS.md`, `docs/BITACORA.md`.
+- **Eliminados:** ninguno.
+- **Nota:** `README.md` ya presentaba cambios locales previos en el árbol de trabajo; esta tarea no lo modificó.
+
+### Descripción detallada de los cambios realizados
+- Se sustituyó el contenido inicial de `visualization.py` por una implementación completa de la interfaz.
+- Se añadieron constantes de ventana, colores y disposición del laberinto y del panel lateral.
+- Se implementó `MazeApp`, con inicialización de Pygame, creación de la ventana, título, fuentes, reloj y bucle principal.
+- Se implementó la gestión de eventos: cierre de ventana, tecla Escape, clic en el botón de entrenamiento y clic en el botón de nuevo laberinto.
+- Se implementó el dibujo del laberinto celda a celda, con colores diferenciados para paredes, caminos, inicio, meta, agente y recorrido aprendido.
+- Se implementó el agente como casilla amarilla con borde negro y desplazamiento interior para conservar visible el color de la celda subyacente.
+- Se añadieron insignias `I` y `M` cuando el agente coincide con el inicio o la meta.
+- Se implementó el entrenamiento en un hilo secundario con una cola de resultados, sin llamadas a Pygame desde el hilo de entrenamiento.
+- Se implementaron los botones y su bloqueo durante el entrenamiento.
+- Se implementó la generación de un nuevo laberinto con reinicio completo de agente, tabla Q, estadísticas y recorrido.
+- Se añadieron las funciones `build_greedy_path()`, `build_statistics_view()`, `get_cell_base_color()` y `cell_rect()`.
+- Se añadió el bloque `if __name__ == "__main__": run_visualization()` para ejecutar la demo directamente.
+
+### Funcionalidades implementadas
+- Ventana Pygame de 900 × 620 con título y bucle principal.
+- Visualización del laberinto 10 × 10.
+- Representación del agente y del recorrido aprendido.
+- Entrenamiento no bloqueante.
+- Botón de entrenamiento y botón de nuevo laberinto.
+- Estadísticas básicas y mensaje de resultado.
+- Gestión correcta del cierre de la aplicación.
+
+### Pruebas ejecutadas y resultados
+- `uv run python -m unittest discover -s tests -v` → **Ran 53 tests in 0.562 s / OK**.
+- Se añadieron 19 pruebas en `tests/test_visualization.py`.
+- Comprobación de integración real con `training.py`: semilla 7, 2000 episodios, 12,89 s, `solved=False`, recorrido no disponible y estado `Finalizado`.
+- Apertura real de la ventana con driver `windows`, tamaño `900 × 620`, y cierre mediante evento `QUIT`.
+- Comprobación automática de colores mediante lectura de píxeles con driver `dummy`.
+- **No se realizó comprobación visual manual** del contenido de la ventana.
+
+### Errores detectados y correcciones realizadas
+- **Error de prueba:** dos muestras de píxeles coincidían con el marco exterior negro del laberinto, provocando un falso fallo.
+- **Corrección:** se cambió el punto de muestreo a un borde interior de la celda; las pruebas pasaron.
+- **Error de procedimiento:** un script `python -c` con un bucle `while` produjo un error de sintaxis.
+- **Corrección:** se trasladó la comprobación a un archivo temporal ejecutado con `uv run python`.
+- No se detectaron errores de ejecución en `visualization.py` en las pruebas finales.
+
+### Problemas pendientes y limitaciones
+- No hay actualización de estadísticas en vivo durante el entrenamiento; `training.train()` devuelve el resultado al finalizar.
+- La convergencia no está garantizada para todos los laberintos y semillas.
+- La revisión visual manual y la interacción real quedan pendientes.
+- `main.py` sigue pendiente de coordinación; la demo se ejecuta con `uv run python visualization.py`.
+- La reconstrucción del recorrido usa una sola simulación greedy.
+- La recompensa mostrada corresponde al último episodio de entrenamiento.
+
+### Decisiones técnicas y justificaciones
+- Ejecutar el entrenamiento en un hilo secundario con cola de resultados para no bloquear Pygame.
+- No modificar `maze.py`, `agent.py` ni `training.py`.
+- Reconstruir el recorrido en `visualization.py` mediante la política greedy existente del agente, sin actualizar Q.
+- Leer las estadísticas directamente del resultado de `training.train()`.
+- Usar un agente con margen interior e insignias para distinguir agente, inicio y meta cuando coinciden.
+- Mantener la interfaz sencilla y sin dependencias adicionales.
+
+### Prompts e instrucciones relevantes
+- El usuario solicitó implementar la Fase 6 en `visualization.py` con Pygame 2.6.1: ventana, laberinto 10 × 10, colores aprobados, agente, recorrido aprendido por explotación, botones de entrenamiento y nuevo laberinto, estadísticas, resultado, entrenamiento no bloqueante, pruebas y propuestas documentales sin modificar `docs/`.
+- El prompt completo de la tarea se encuentra en el mensaje del usuario de esta sesión.

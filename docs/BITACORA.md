@@ -303,3 +303,61 @@ Ahora vamos a implementar la Fase 5, cuyo objetivo es desarrollar el proceso de 
 - Proveedor del modelo: opencode.
 - Modalidad de acceso: gratuito.
 - Nota: información correspondiente al contexto verificable de la sesión; no se dispone de dato de modalidad de acceso.
+
+## Entrada 7 – FASE 6: Implementación de la visualización
+
+**Fecha:** 08/12/2026
+
+**Herramientas:** OpenCode (programación agéntica), uv, Python 3.13.7, Pygame 2.6.1, NumPy 2.5.5, unittest.
+
+### 1. Prompts e instrucciones.
+
+- El usuario solicitó desarrollar la Fase 6 del proyecto Maze RL: implementar la interfaz gráfica en `visualization.py` mediante Pygame.
+- Requisitos principales: ventana con título y bucle principal; laberinto 10 × 10; colores aprobados para paredes, caminos, inicio, meta, agente y recorrido; botón de entrenamiento; botón de nuevo laberinto; estadísticas; resultado del entrenamiento; recorrido aprendido mediante explotación; entrenamiento no bloqueante; gestión de eventos y cierre correcto.
+- Restricciones: utilizar Pygame 2.6.1 y las dependencias ya aprobadas; no añadir bibliotecas gráficas; no modificar los módulos anteriores salvo necesidad justificada; no implementar funcionalidades adicionales de Q-Learning; preparar propuestas de `docs/REGISTROS.md` y `docs/BITACORA.md` sin modificar los documentos hasta recibir autorización expresa.
+- El prompt completo de la tarea se encuentra en el mensaje del usuario de esta sesión.
+
+### 2. Resultados obtenidos.
+
+- Se implementó `visualization.py` con la clase `MazeApp` y el bucle principal de Pygame.
+- Se creó una ventana de 900 × 620 con título, panel lateral, botones y estadísticas.
+- Se representó el laberinto 10 × 10 con los colores aprobados.
+- Se representó el agente como casilla amarilla y el recorrido aprendido en azul claro.
+- El entrenamiento se ejecuta en un hilo secundario para mantener la interfaz respondiendo.
+- Los botones se bloquean durante el entrenamiento y el nuevo laberinto reinicia completamente el estado.
+- Se añadieron funciones auxiliares para construir el recorrido greedy, preparar las estadísticas y determinar el color de cada celda.
+- Se crearon 19 pruebas en `tests/test_visualization.py`.
+- Resultado de las pruebas: `Ran 53 tests in 0.562 s / OK`.
+- Se comprobó la integración real con `training.py` usando la semilla 7: 2000 episodios, 12,89 s, `solved=False`, recorrido no disponible y mensaje correcto.
+- Se comprobó la apertura y cierre real de la ventana con driver `windows`.
+- No se realizó una comprobación visual manual; las comprobaciones gráficas fueron automáticas mediante driver `dummy` y lectura de píxeles.
+
+### 3. Errores detectados.
+
+- Dos comprobaciones automáticas de píxeles fallaron porque el punto muestreado coincidía con el marco exterior negro del laberinto.
+- Un script de verificación con `python -c` y un bucle `while` produjo un error de sintaxis.
+- No se detectaron errores de ejecución en `visualization.py` durante las pruebas finales.
+
+### 4. Correcciones realizadas.
+
+- Se cambió el punto de muestreo de las pruebas a un borde interior de la celda; las pruebas pasaron.
+- Se trasladó la verificación a un archivo temporal ejecutado con `uv run python`.
+- Se reejecutó la batería completa: 53 pruebas correctas.
+
+### 5. Decisiones propias.
+
+- El usuario definió el alcance, los requisitos, las restricciones y la obligación de no modificar la documentación sin autorización.
+- Decisiones de implementación de la IA dentro de ese alcance, sujetas a revisión del usuario:
+  - usar un hilo secundario y una cola para el entrenamiento;
+  - no modificar `maze.py`, `agent.py` ni `training.py`;
+  - reconstruir el recorrido en `visualization.py` con la política greedy del agente;
+  - leer las estadísticas directamente del resultado de `training.train()`;
+  - usar margen interior e insignias para distinguir agente, inicio y meta;
+  - mantener `main.py` sin cambios y ejecutar la demo mediante `visualization.py`.
+
+**Herramientas utilizadas :**
+
+- Herramienta utilizada: OpenCode (programación agéntica).
+- Modelo de IA: Big Pickle (`big-pickle`).
+- Proveedor del modelo: opencode.
+- Modalidad de acceso: no verificable/no disponible.
