@@ -327,3 +327,52 @@ Ejecutadas con `uv run python ...`:
 
 ### Prompts e instrucciones relevantes
 - El usuario solicitó actualizar `AGENTS.md`, crear `docs/REGISTROS.md` y actualizar `docs/BITACORA.md` con reglas específicas, autorizando incorporar propuestas ya preparadas para actividades realizadas y exigiendo no modificar código/dependencias/Git ni inventar información. (Prompt completo recibido en esta conversación; se considera instrucción relevante de la tarea).
+
+## Registro 8 – FASE 4 / Implementación del agente Q-Learning (agent.py)
+
+- **Fase y tarea:** Fase 4 – Implementación del agente de aprendizaje por refuerzo (Q-Learning).
+- **Fecha:** 2026-12-08.
+- **Herramientas utilizadas:** OpenCode (programación agéntica), uv, Python 3.13.7, NumPy 2.5.5, unittest (stdlib).
+- **Modelo de IA utilizado:** Big Pickle (`big-pickle`).
+- **Proveedor:** opencode.
+- **Modalidad de acceso:** no verificable/no disponible.
+
+### Archivos creados, modificados o eliminados
+- **Modificados:** `agent.py`.
+- **Creados:** `tests/__init__.py`, `tests/test_agent.py`.
+- **Eliminados:** ninguno.
+
+### Descripción detallada de los cambios realizados
+- Se implementó `QLearningAgent` en `agent.py` con tabla Q `(10,10,4)` inicializada a ceros (NumPy `float64`).
+- Se definieron constantes de acciones/parámetros/recompensas reutilizando la convención de `maze.py` y los valores aprobados en `AGENTS.md`.
+- Se implementó `select_action()` con estrategia ε-greedy, consultando `maze.get_valid_actions()` para respetar límites/paredes.
+- Se implementó `best_action()` (explotación) con desempate aleatorio entre máximos.
+- Se implementó `update_q()` con fórmula Q-Learning y tratamiento de terminales (`done=True` => sin valor futuro).
+- Se implementó `calculate_reward()` (+100 meta, -5 pared, -1 movimiento válido) y `decay_epsilon()`.
+- Se añadieron validaciones de estado/acción y utilidades (`get/set_q_value`, `get_q_values`, `reset_q_table`).
+- Se crearon pruebas unitarias en `tests/test_agent.py`.
+
+### Funcionalidades implementadas
+- Agente Q-Learning con selección ε-greedy, actualización Q y manejo de recompensas/terminales.
+- Integración por interfaz con `Maze` (sin duplicar lógica de entorno).
+
+### Pruebas ejecutadas y resultados
+- `uv run python -m unittest discover -s tests -v` → **Ran 20 tests in 0.052s / OK**.
+- Prueba rápida: creación de agente/maze y selección de acción válida desde `start` → `(10,10,4)` y `True`.
+
+### Errores detectados y correcciones realizadas
+- Error en prueba de desempate (usaba `start` con 1 sola acción válida) que causó `skip` inicial.
+- Corrección: ajustar la prueba para buscar un estado con >=2 acciones válidas; reejecución con 20/20 OK.
+
+### Problemas pendientes y limitaciones
+- Falta implementar bucle de entrenamiento por episodios (`training.py`) e interfaz gráfica (`visualization.py`).
+- La integración final deberá invocar actualización/recompensa por transición dentro del ciclo de entrenamiento.
+
+### Decisiones técnicas y justificaciones
+- No modificar `maze.py` (no fue necesario).
+- Reutilizar constantes de acciones de `maze.py` para coherencia.
+- Usar `numpy.random.default_rng(seed)` para reproducibilidad en pruebas.
+- `calculate_reward()` y `step()`/`move()` se mantienen separados para respetar responsabilidades (agente vs entorno).
+
+### Prompts e instrucciones relevantes
+- Prompt del usuario (tarea Fase 4): solicitó implementar agente Q-Learning en `agent.py` con tabla Q 10x10x4, estados (fila,columna), 4 acciones, ε-greedy, actualización Q-Learning, recompensas/parámetros aprobados en `AGENTS.md` (sin inventar/modificar), integración con `maze.py` sin duplicar lógica, pruebas unitarias, sin GUI ni entrenamiento automático completo, y preparar propuestas de actualización de `docs/REGISTROS.md` y `docs/BITACORA.md` sin modificarlas hasta autorización.
