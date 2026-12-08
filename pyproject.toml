@@ -1,0 +1,18 @@
+[project]
+name = "maze-rl"
+version = "0.1.0"
+description = "Maze RL – Reinforcement Learning Demo"
+authors = [{ name = "David Romero" }]
+readme = "README.md"
+requires-python = ">=3.13.7,<3.14"
+license = { text = "MIT" }
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+]
+
+dependencies = [
+    "pygame==2.6.1",
+    "numpy==2.5.5",
+]
+
