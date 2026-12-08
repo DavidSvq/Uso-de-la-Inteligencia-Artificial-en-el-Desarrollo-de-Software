@@ -501,3 +501,63 @@ Ejecutadas con `uv run python ...`:
 ### Prompts e instrucciones relevantes
 - El usuario solicitó implementar la Fase 6 en `visualization.py` con Pygame 2.6.1: ventana, laberinto 10 × 10, colores aprobados, agente, recorrido aprendido por explotación, botones de entrenamiento y nuevo laberinto, estadísticas, resultado, entrenamiento no bloqueante, pruebas y propuestas documentales sin modificar `docs/`.
 - El prompt completo de la tarea se encuentra en el mensaje del usuario de esta sesión.
+
+---
+
+## Registro 11 — FASE 7 / Integración de los componentes (main.py)
+
+- **Fase y tarea:** Fase 7 — Integración de todos los componentes y punto de entrada.
+- **Fecha:** 2026-12-08.
+- **Herramientas utilizadas:** OpenCode (programación agéntica), uv, Python 3.13.7, Pygame 2.6.1, NumPy 2.5.5, unittest (stdlib), controlador de vídeo dummy de Pygame.
+- **Modelo de IA utilizado:** Big Pickle (`big-pickle`).
+- **Proveedor:** opencode.
+- **Modalidad de acceso:** no verificable/no disponible.
+
+### Archivos creados, modificados o eliminados
+- **Modificados:** `main.py`, `visualization.py`, `training.py`, `tests/test_visualization.py`, `tests/test_training.py`.
+- **Creados:** `tests/test_main.py`.
+- **No modificados:** `maze.py`, `agent.py`, `docs/REGISTROS.md`, `docs/BITACORA.md`, `README.md`.
+- **Eliminados:** ninguno.
+
+### Descripción detallada de los cambios realizados
+- Se reescribió `main.py` como raíz de composición con `create_maze()`, `create_agent()`, `create_application()` y `main()`; no contiene lógica de generación, aprendizaje, entrenamiento ni dibujo.
+- `MazeApp` acepta ahora un agente ya creado, valida que sus dimensiones coincidan con el laberinto y lo utiliza como agente inicial.
+- `MazeApp.start_training()` crea un agente nuevo y lo pasa a `training.train(maze, agent=agent)`, de modo que el entrenamiento actualiza realmente el agente de la aplicación.
+- `training.train()` incorpora el parámetro opcional `agent=None`; si se omite, mantiene el comportamiento anterior (crear un agente nuevo) y valida las dimensiones cuando se proporciona.
+- Se actualizó el subtítulo de la ventana a "Aprendizaje por refuerzo (Q-Learning)".
+- `run_visualization()` acepta laberinto y agente opcionales.
+
+### Funcionalidades implementadas
+- Punto de entrada único de la aplicación.
+- Inyección y validación de laberinto y agente entre módulos.
+- Entrenamiento real sobre el agente creado por la aplicación.
+- Flujo completo: inicio → laberinto → agente → entrenamiento → estadísticas → recorrido greedy → nuevo laberinto → reinicio.
+- Cierre ordenado de Pygame y código de salida 0.
+
+### Pruebas ejecutadas y resultados
+- `uv run python -m unittest discover -s tests -v` → **Ran 65 tests in 0.981 s / OK** (53 previas + 12 nuevas).
+- `uv run python -m compileall` sobre todos los módulos → sin errores.
+- Prueba de extremo a extremo real con laberinto semilla 3 y parámetros por defecto: 191 episodios, `solved=True`, ε final 0.3839, recorrido greedy de 16 movimientos válido (inicio, meta, celdas transitables y contigüidad), 0.62 s; nuevo laberinto con agente y Q nuevos; render y cierre sin errores.
+- Comprobación del ciclo de vida real de `main.py`: ventana abierta y `QUIT` tras ~1 s; `main()` devolvió 0 y `pygame.get_init()` quedó en `False`.
+- **No se realizó comprobación visual manual** de la ventana ni interacción manual con los botones.
+
+### Errores detectados y correcciones realizadas
+- Dos mocks de `train` en `tests/test_visualization.py` no aceptaban el nuevo argumento `agent`, lo que provocaba un fallo en la prueba de bloqueo.
+- **Corrección:** se actualizaron las firmas de los mocks y la aserción de llamada; la batería volvió a pasar completa (65/65).
+
+### Problemas pendientes y limitaciones
+- No hay actualización de estadísticas en vivo durante el entrenamiento.
+- La convergencia no está garantizada para todos los laberintos/semillas.
+- La comprobación visual e interactiva manual sigue pendiente.
+- El apartado 8 de `README.md` continúa pendiente.
+
+### Decisiones técnicas y justificaciones
+- `main.py` actúa solo como raíz de composición para no duplicar lógica.
+- Se inyecta el agente en `MazeApp` y en `train()` para cumplir la integración agente–entrenamiento sin romper el comportamiento previo de `train()`.
+- Se crea un agente nuevo en cada entrenamiento y en cada laberinto para garantizar Q desde cero y evitar aprendizaje residual.
+- Se valida la compatibilidad de dimensiones en `MazeApp` y en `train()`.
+- No se modifican `maze.py` ni `agent.py` ni se añaden dependencias.
+
+### Prompts e instrucciones relevantes
+- El usuario solicitó la Fase 7: revisar los módulos, detectar incompatibilidades, implementar `main.py` como punto de entrada, integrar generador–agente, agente–entrenamiento y entrenamiento–interfaz, verificar botones, recorrido, nuevo laberinto y ciclo de vida, realizar pruebas unitarias y de integración, no cambiar parámetros ni recompensas, justificar cambios en fases anteriores y preparar propuestas documentales sin modificar `docs/` hasta autorización.
+- El prompt completo de la tarea se encuentra en el mensaje del usuario de esta sesión.

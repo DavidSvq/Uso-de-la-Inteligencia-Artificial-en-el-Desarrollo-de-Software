@@ -104,12 +104,17 @@ def train(
     max_moves_per_episode=MAX_MOVES_PER_EPISODE,
     consecutive_successes_to_stop=CONSECUTIVE_SUCCESSES_TO_STOP,
     seed=None,
+    agent=None,
 ):
-    """Entrena un agente nuevo en el laberinto indicado.
+    """Entrena un agente en el laberinto indicado.
 
-    Crea una tabla Q nueva (agente nuevo) para garantizar que cada laberinto
-    se entrena desde cero. Los episodios del mismo entrenamiento comparten la
-    misma tabla Q.
+    Por defecto crea una tabla Q nueva (agente nuevo) para garantizar que cada
+    laberinto se entrena desde cero. La aplicación principal puede pasar el
+    agente que ha creado, de modo que el entrenamiento y la interfaz trabajen
+    sobre la misma instancia; en ese caso el llamador es responsable de
+    entregar un agente recién creado si desea empezar sin conocimiento previo.
+
+    Los episodios del mismo entrenamiento comparten la misma tabla Q.
 
     Por cada episodio:
     1. Se ejecuta un episodio de entrenamiento (ε-greedy, con actualización Q).
@@ -129,13 +134,25 @@ def train(
         max_moves_per_episode: Límite de movimientos por episodio.
         consecutive_successes_to_stop: Éxitos consecutivos (evaluación greedy)
             necesarios para parada anticipada.
-        seed: Semilla opcional para el agente (reproducibilidad).
+        seed: Semilla opcional para el agente (reproducibilidad). Solo se usa
+            cuando no se proporciona un agente.
+        agent: Agente ya creado. Si es ``None``, se crea uno nuevo.
 
     Returns:
         dict: Estadísticas y resultados del entrenamiento.
+
+    Raises:
+        ValueError: Si el agente proporcionado no coincide con el tamaño del
+            laberinto.
     """
-    # Nuevo agente = nueva tabla Q (conocimiento desde cero).
-    agent = QLearningAgent(seed=seed)
+    if agent is None:
+        # Nuevo agente = nueva tabla Q (conocimiento desde cero).
+        agent = QLearningAgent(seed=seed)
+    elif agent.rows != maze.rows or agent.cols != maze.cols:
+        raise ValueError(
+            "El agente y el laberinto deben tener las mismas dimensiones: "
+            f"agente {agent.rows}x{agent.cols}, laberinto {maze.rows}x{maze.cols}."
+        )
 
     episodes = []
     episode_rewards = []

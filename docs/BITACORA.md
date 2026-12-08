@@ -361,3 +361,58 @@ Ahora vamos a implementar la Fase 5, cuyo objetivo es desarrollar el proceso de 
 - Modelo de IA: Big Pickle (`big-pickle`).
 - Proveedor del modelo: opencode.
 - Modalidad de acceso: no verificable/no disponible.
+
+## Entrada 8 — FASE 7: Integración de los componentes
+
+**Fecha:** 08/12/2026
+
+**Herramientas:** OpenCode (programación agéntica), uv, Python 3.13.7, Pygame 2.6.1, NumPy 2.5.5, unittest.
+
+### 1. Prompts e instrucciones.
+
+**Prompt del usuario (resumen fiel; el texto completo está en el mensaje del usuario de esta sesión):**
+- Integrar todos los componentes del proyecto en `main.py` como punto de entrada.
+- Revisar previamente `maze.py`, `agent.py`, `training.py` y `visualization.py`, comprobar sus interfaces e identificar incompatibilidades antes de modificar.
+- Requisitos: coordinar generación del laberinto, creación del agente, entrenamiento e interfaz; respetar paredes, límites y parámetros aprobados; conservar Q entre episodios del mismo laberinto; usar explotación para el recorrido final; no bloquear la ventana; impedir entrenamientos simultáneos; permitir un nuevo laberinto solo sin entrenamiento activo y sin aprendizaje residual; actualizar estadísticas y mostrar el resultado.
+- Probar inicialización, comunicación entre módulos, botones, estadísticas, resultado, nuevo laberinto, Q nueva, ausencia de aprendizaje residual y cierre, además de una prueba de principio a fin.
+- Restricciones: no añadir dependencias, no cambiar parámetros ni recompensas, mantener separación de responsabilidades y justificar cambios en fases previas.
+- Preparar propuestas de `docs/REGISTROS.md` y `docs/BITACORA.md` sin modificar los documentos hasta autorización expresa.
+
+### 2. Resultados obtenidos.
+
+- Se implementó `main.py` como raíz de composición (`create_maze`, `create_agent`, `create_application`, `main`).
+- `MazeApp` acepta el agente creado por la aplicación y valida que sus dimensiones coincidan con el laberinto.
+- `training.train()` acepta opcionalmente el agente a entrenar y mantiene su comportamiento anterior cuando no se proporciona.
+- El flujo completo se verificó con entrenamiento real: laberinto semilla 3, 191 episodios, `solved=True`, recorrido greedy de 16 movimientos válido, 0.62 s; nuevo laberinto con agente y Q nuevos; render y cierre correctos.
+- Se comprobó el ciclo de vida real de `main.py` con ventana y evento `QUIT`: `main()` devolvió 0 y Pygame quedó cerrado.
+- Se añadieron 12 pruebas; la batería completa pasó: `Ran 65 tests in 0.981 s / OK`.
+- No se realizó comprobación visual manual de la interfaz.
+
+### 3. Errores detectados.
+
+- Dos mocks de `train` en las pruebas de visualización no aceptaban el nuevo argumento `agent` y una prueba de bloqueo falló.
+- No se detectaron errores en la lógica de integración durante las pruebas finales.
+
+### 4. Correcciones realizadas.
+
+- Se actualizaron las firmas de los mocks y la aserción de llamada en `tests/test_visualization.py`.
+- Se reejecutó la batería completa hasta obtener 65/65 pruebas correctas.
+
+### 5. Decisiones propias.
+
+- El usuario definió el alcance, los requisitos y la prohibición de modificar la documentación sin autorización.
+- Decisiones de implementación de la IA dentro de ese alcance, sujetas a revisión:
+  - mantener `main.py` como raíz de composición sin mover lógica de otros módulos;
+  - inyectar el agente creado por la aplicación en `MazeApp` y en `train()`;
+  - conservar el comportamiento por defecto de `train()` creando un agente nuevo;
+  - crear agente y tabla Q nuevos en cada entrenamiento y en cada laberinto;
+  - validar dimensiones agente–laberinto;
+  - cambiar el subtítulo de la interfaz para no mostrar una fase desactualizada;
+  - no modificar `maze.py` ni `agent.py` y no añadir dependencias.
+
+**Herramientas utilizadas :**
+
+- Herramienta utilizada: OpenCode (programación agéntica).
+- Modelo de IA: Big Pickle (`big-pickle`).
+- Proveedor del modelo: opencode.
+- Modalidad de acceso: no verificable/no disponible.

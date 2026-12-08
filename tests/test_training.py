@@ -261,6 +261,33 @@ class TestStopConditions(unittest.TestCase):
         self.assertEqual(result["stop_reason"], "max_episodes")
 
 
+class TestProvidedAgent(unittest.TestCase):
+    def test_train_uses_provided_agent_and_updates_its_q_table(self):
+        maze = Maze(seed=50)
+        maze.generate()
+        agent = QLearningAgent(seed=50)
+
+        result = train(
+            maze,
+            max_episodes=3,
+            max_moves_per_episode=10,
+            consecutive_successes_to_stop=100,
+            agent=agent,
+        )
+
+        self.assertIs(result["agent"], agent)
+        self.assertEqual(len(result["episodes"]), 3)
+        self.assertFalse(np.all(agent.q_table == 0.0))
+
+    def test_train_rejects_agent_with_wrong_dimensions(self):
+        maze = Maze(seed=51)
+        maze.generate()
+        agent = QLearningAgent(rows=5, cols=5)
+
+        with self.assertRaises(ValueError):
+            train(maze, max_episodes=1, agent=agent)
+
+
 class TestTrainingIntegration(unittest.TestCase):
     def test_training_runs_on_real_maze(self):
         """Integración real (corta) para verificar interacción maze-agent-training."""

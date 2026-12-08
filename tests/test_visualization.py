@@ -405,6 +405,7 @@ class TestMazeApp(unittest.TestCase):
         with patch("visualization.train", return_value=result) as mock_train:
             self.app.start_training()
             self.assertTrue(self.app.is_training())
+            started_agent = self.app.agent
 
             deadline = time.monotonic() + 3.0
             while self.app.is_training() and time.monotonic() < deadline:
@@ -412,7 +413,7 @@ class TestMazeApp(unittest.TestCase):
                 time.sleep(0.005)
 
             self.assertFalse(self.app.is_training())
-            mock_train.assert_called_once_with(self.maze)
+            mock_train.assert_called_once_with(self.maze, agent=started_agent)
 
         self.assertIs(self.app.training_result, result)
         self.assertEqual(self.app.status, "solved")
@@ -435,7 +436,7 @@ class TestMazeApp(unittest.TestCase):
         started = threading.Event()
         release = threading.Event()
 
-        def blocking_train(maze):
+        def blocking_train(maze, agent=None):
             started.set()
             release.wait(2.0)
             return make_training_result(maze, solved=True)
