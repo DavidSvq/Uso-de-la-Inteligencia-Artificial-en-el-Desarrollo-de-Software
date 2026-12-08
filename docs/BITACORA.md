@@ -250,3 +250,56 @@ Ahora vamos a desarrollar la Fase 4, cuyo objetivo es implementar el agente de a
 - Proveedor del modelo: opencode.
 - Modalidad de acceso: no verificable/desconocida en esta sesión.
 - Nota: información correspondiente al contexto verificable de la sesión; no se dispone de dato de modalidad de acceso.
+## Entrada 6 – FASE 5: Implementación del entrenamiento
+
+**Fecha:** 08/12/2026
+
+**Herramientas:** OpenCode (programación agéntica), uv, Python 3.13.7, NumPy 2.5.5, unittest.
+
+### 1. Prompts e instrucciones.
+
+**Prompt del usuario (transcrito):**
+- "Tarea: Fase 5 – Implementación del entrenamiento
+Continuamos con el proyecto Maze RL – Reinforcement Learning Demo.
+Las fases anteriores han desarrollado los siguientes componentes:
+maze.py: generación y gestión de los laberintos.
+agent.py: implementación del agente mediante Q-Learning.
+Ahora vamos a implementar la Fase 5, cuyo objetivo es desarrollar el proceso de entrenamiento en el archivo training.py.
+1. Objetivo general: Implementar el sistema de entrenamiento del agente Q-Learning, permitiendo que aprenda a encontrar la salida del laberinto mediante la ejecución de episodios sucesivos. El sistema debe gestionar los episodios, actualizar el agente, controlar la exploración, comprobar el aprendizaje y recopilar estadísticas.
+2. Requisitos funcionales: 2.1 ejecución secuencial de episodios; interacción con laberinto; seleccionar acciones con estrategia de agent.py; actualizar Q tras cada transición; finalizar por meta o límite de movimientos. 2.2 reinicio de posición al inicio de cada episodio; reiniciar estado del episodio; no reiniciar tabla Q entre episodios del mismo laberinto. 2.3 máximo 100 movimientos por episodio. 2.4 máximo 2000 episodios. 2.5 actualizar ε durante entrenamiento usando mecanismo/parámetros aprobados en Fase 4; respetar límites; coherencia con ε-greedy; evitar duplicar lógica si ya existe en agente. 2.6 parada anticipada al resolver el laberinto durante 100 episodios consecutivos; éxito solo si alcanza meta; fallo reinicia contador; contador inicia en 0 en nuevo entrenamiento. 2.7 comprobación de éxito mediante explotación (sin exploración aleatoria de ε-greedy); evaluación separada y sin modificar indebidamente Q o parámetros. 2.8 recopilar estadísticas (episodios ejecutados, movimientos por episodio, resultado éxito/fracaso, recompensa acumulada por episodio, evolución de ε, episodios consecutivos resueltos, resultado de comprobación por explotación), organizadas para GUI futura; sin gráficos/visualización. 2.9 nueva tabla Q para cada laberinto; inicializar desde cero; no conservar conocimientos previos; episodios del mismo laberinto comparten Q.
+3. Integración con maze.py y agent.py: revisar implementaciones existentes; usar interfaces disponibles; respetar estados/acciones; usar movimientos válidos de maze.py; aprovechar métodos/parámetros de agent.py; evitar duplicar funcionalidades; mantener separación de responsabilidades; no modificar archivos de fases anteriores salvo necesidad técnica justificada (explicar y solicitar autorización).
+4. Pruebas y comprobaciones: verificar episodios, reinicio posición, límite 100 movimientos, máximo 2000 episodios, actualización de ε, contador 100 éxitos consecutivos, reinicio contador en fallo, comprobación por explotación, estadísticas, tabla Q nueva por laberinto, conservación de Q entre episodios del mismo laberinto. Usar herramientas disponibles sin dependencias extra; usar mecanismos reproducibles cuando haga falta. No presentar como demostrado que el agente aprende si solo se comprobó que ejecuta.
+5. Restricciones: archivo principal training.py; sin GUI; sin visualización de estadísticas; sin funcionalidades innecesarias; no modificar parámetros aprobados; sin dependencias adicionales; código sencillo y preparado para integración.
+6. Informe final: resumen, funcionamiento entrenamiento, criterio parada anticipada, evaluación por explotación, estadísticas, cómo se garantiza Q nueva por laberinto, archivos creados/modificados, pruebas y resultados, errores/correcciones, limitaciones, confirmación cumplimiento Fase 5, modelo/proveedor/modalidad solo si verificable.
+7. Documentación: preparar propuestas de actualización de docs/REGISTROS.md y docs/BITACORA.md; no modificar ninguno hasta autorización expresa; esperar revisión/aprobación antes de dar Fase 5 por terminada."
+
+### 2. Resultados obtenidos.
+
+- Se implementó `training.py` con `run_episode()`, `evaluate_greedy()` y `train()`.
+- `train()` crea un `QLearningAgent` nuevo por entrenamiento (tabla Q desde cero), ejecuta episodios secuenciales desde `maze.start`, aplica límite de 100 movimientos y máximo de 2000 episodios, actualiza ε con `agent.decay_epsilon()` tras cada episodio, evalúa por explotación (sin actualizar Q ni ε) y detiene por 100 éxitos consecutivos en evaluación greedy o por máximo de episodios.
+- Se recopilan estadísticas por episodio y globales (recompensas, movimientos, éxito/fracaso, epsilon, evaluación greedy, contador de éxitos consecutivos, motivo de parada, etc.).
+- Se añadieron pruebas en `tests/test_training.py`.
+- Pruebas ejecutadas: `uv run python -m unittest discover -s tests -v` → **Ran 34 tests in 0.324s / OK**.
+- Observación real (no demostración formal de convergencia): seed 42 no resolvió en 2000 episodios (`solved=False`); un barrido breve de semillas mostró casos resueltos y no resueltos dentro del límite.
+
+### 3. Errores detectados.
+
+- Error de creación de archivos por here-string en PowerShell (`TerminatorExpectedAtEndOfString`) al generar `training.py` y `tests/test_training.py`.
+- No se detectaron errores de ejecución en la lógica de entrenamiento en las pruebas ejecutadas.
+
+### 4. Correcciones realizadas.
+
+- Se recrearon los archivos con la herramienta de escritura (`write`) y se ejecutaron las pruebas (`34/34 OK`).
+
+### 5. Decisiones propias.
+
+- El usuario definió alcance, restricciones y criterios de aceptación de la Fase 5, incluyendo no modificar docs sin autorización.
+- Decisiones de implementación de la IA dentro del alcance aprobado: usar `agent.decay_epsilon()` (sin duplicar lógica); contar éxitos consecutivos sobre la evaluación greedy separada; crear un agente nuevo en cada `train()` para garantizar Q nueva; no modificar `maze.py` ni `agent.py`.
+
+**Herramientas utilizadas :** 
+
+- Herramienta utilizada: OpenCode (programación agéntica).
+- Modelo de IA: Big Pickle (`big-pickle`).
+- Proveedor del modelo: opencode.
+- Modalidad de acceso: gratuito.
+- Nota: información correspondiente al contexto verificable de la sesión; no se dispone de dato de modalidad de acceso.
