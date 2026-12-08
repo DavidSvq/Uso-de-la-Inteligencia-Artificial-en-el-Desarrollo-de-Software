@@ -376,3 +376,52 @@ Ejecutadas con `uv run python ...`:
 
 ### Prompts e instrucciones relevantes
 - Prompt del usuario (tarea Fase 4): solicitó implementar agente Q-Learning en `agent.py` con tabla Q 10x10x4, estados (fila,columna), 4 acciones, ε-greedy, actualización Q-Learning, recompensas/parámetros aprobados en `AGENTS.md` (sin inventar/modificar), integración con `maze.py` sin duplicar lógica, pruebas unitarias, sin GUI ni entrenamiento automático completo, y preparar propuestas de actualización de `docs/REGISTROS.md` y `docs/BITACORA.md` sin modificarlas hasta autorización.
+## Registro 9 – FASE 5 / Implementación del entrenamiento (training.py)
+
+- **Fase y tarea:** Fase 5 – Implementación del proceso de entrenamiento del agente Q-Learning.
+- **Fecha:** 2026-12-08.
+- **Herramientas utilizadas:** OpenCode (programación agéntica), uv, Python 3.13.7, NumPy 2.5.5, unittest (stdlib).
+- **Modelo de IA utilizado:** Big Pickle (`big-pickle`).
+- **Proveedor:** opencode.
+- **Modalidad de acceso:** no verificable/no disponible.
+
+### Archivos creados, modificados o eliminados
+- **Modificados:** `training.py`.
+- **Creados:** `tests/test_training.py`.
+- **Eliminados:** ninguno.
+
+### Descripción detallada de los cambios realizados
+- Se implementó `run_episode(agent, maze, max_moves, learn, greedy)` para ejecutar un episodio desde `maze.start`, con límite de movimientos, actualización opcional de Q y modo greedy opcional.
+- Se implementó `evaluate_greedy(...)` como evaluación de explotación sin aprendizaje (no modifica Q ni epsilon).
+- Se implementó `train(...)` que crea un `QLearningAgent` nuevo por entrenamiento (tabla Q nueva), ejecuta episodios secuenciales, aplica `agent.decay_epsilon()` tras cada episodio, evalúa por explotación, controla parada por `max_episodes` o por 100 éxitos consecutivos en evaluación greedy, y recopila estadísticas.
+- Se añadieron constantes aprobadas: `MAX_EPISODES=2000`, `MAX_MOVES_PER_EPISODE=100`, `CONSECUTIVE_SUCCESSES_TO_STOP=100`.
+- Se añadieron pruebas en `tests/test_training.py` para límites, reinicios, epsilon, contador de éxitos/fallos, evaluación sin efectos secundarios, Q nueva por entrenamiento y conservación de Q entre episodios.
+
+### Funcionalidades implementadas
+- Bucle de entrenamiento por episodios con actualización Q y decaimiento de epsilon.
+- Evaluación greedy separada para comprobar aprendizaje.
+- Criterio de parada por máximo de episodios o 100 éxitos consecutivos (evaluación greedy).
+- Recopilación de estadísticas por episodio y globales.
+
+### Pruebas ejecutadas y resultados
+- `uv run python -m unittest discover -s tests -v` → **Ran 34 tests in 0.324s / OK** (incluye 20 tests de Fase 4 + 14 de Fase 5).
+- Observación real (no demostración formal de convergencia): entrenamiento con seed 42 llegó a 2000 episodios sin cumplir 100 éxitos greedy consecutivos (`solved=False`); barrido breve de semillas mostró algunos casos resueltos y otros no dentro de 2000 episodios.
+
+### Errores detectados y correcciones realizadas
+- Fallo al crear archivos con here-string en PowerShell (`TerminatorExpectedAtEndOfString`).
+- Corrección: crear los archivos con la herramienta de escritura (`write`).
+- No se detectaron errores de ejecución en `training.py` en las pruebas ejecutadas.
+
+### Problemas pendientes y limitaciones
+- La convergencia no está garantizada para todos los laberintos/semillas dentro de 2000 episodios (observado en ejecuciones reales).
+- `train()` evalúa en modo greedy tras cada episodio (coste adicional, coherente con requisitos).
+- Falta integración GUI/visualización y coordinación final en `main.py`.
+
+### Decisiones técnicas y justificaciones
+- No modificar `maze.py` ni `agent.py` (no fue necesario).
+- Reutilizar `agent.decay_epsilon()` para no duplicar lógica de parámetros.
+- Basar el contador de 100 éxitos consecutivos en la evaluación greedy (sin exploración), separada del episodio de entrenamiento.
+- Crear un agente nuevo en cada `train()` para garantizar tabla Q nueva por laberinto/entrenamiento.
+
+### Prompts e instrucciones relevantes
+- Prompt del usuario (tarea Fase 5): solicitó implementar entrenamiento en `training.py` (episodios, reinicio al inicio, límite 100 movimientos, máximo 2000 episodios, actualización epsilon con mecanismo aprobado, parada anticipada por 100 éxitos consecutivos, evaluación por explotación sin modificar Q/parámetros, estadísticas, nueva Q por laberinto), pruebas, sin GUI/visualización/deps nuevas, sin modificar fases anteriores salvo necesidad justificada, y preparar propuestas de actualización de `docs/REGISTROS.md` y `docs/BITACORA.md` sin modificarlas hasta autorización.
