@@ -238,7 +238,7 @@ Durante el desarrollo se mantendrá un registro de la utilización de las herram
 
 Este documento tiene como finalidad registrar las tareas delegadas a las herramientas de IA, los resultados obtenidos, los errores detectados, las correcciones aplicadas y las decisiones técnicas tomadas durante el desarrollo del proyecto.
 
-El registro detallado de las entradas se encuentra en el archivo [BITACORA.md](BITACORA.md).
+El registro detallado de las entradas se encuentra en el archivo [BITACORA.md](/docs/BITACORA.md).
 
 Cada entrada deberá incluir los cinco apartados obligatorios:
 
