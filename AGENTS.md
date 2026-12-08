@@ -331,6 +331,24 @@ Todas las entradas de BITACORA.md deberán seguir la estructura establecida en e
 
 Cada entrada deberá identificar la fase o tarea, la fecha y las herramientas utilizadas.
 
+Además, cuando sea posible, cada entrada deberá registrar información sobre las herramientas de IA utilizadas:
+
+1. Nombre de la herramienta (OpenCode, ChatGPT, etc.).
+2. Nombre exacto del modelo de IA utilizado.
+3. Proveedor del modelo.
+4. Modalidad de acceso (gratuita o de pago), cuando se conozca.
+
+En particular, cuando se utilice OpenCode:
+
+- Registrar OpenCode como herramienta de programación agéntica.
+- Identificar el modelo concreto que ha utilizado.
+- Registrar el proveedor del modelo.
+- Si se cambia de modelo durante una misma tarea, identificar qué modelo se utilizó en cada actividad cuando pueda determinarse.
+
+No confundir OpenCode, que es la herramienta, con el modelo de IA que utiliza.
+
+Si el modelo no puede identificarse o verificarse, indicar expresamente que se desconoce. Nunca deducirlo ni inventarlo.
+
 Los prompts importantes deberán conservarse completos. Los prompts rutinarios podrán resumirse fielmente.
 
 No se permitirá sustituir estos apartados por una simple lista de tareas realizadas.
