@@ -86,7 +86,49 @@ Cada entrada deberá identificar la fase o tarea, la fecha y las herramientas ut
 - Decisión del usuario de ampliar la trazabilidad del uso de IA y diferenciar la herramienta del modelo utilizado.
 - No inventar información ni atribuir modelos que no puedan verificarse.
 
-**Herramientas utilizadas :**
+**Herramientas utilizadas :** 
+
+- Herramienta utilizada: OpenCode (programación agéntica).
+- Modelo de IA: Flint 40B Free.
+- Proveedor del modelo: opencode.
+- Modalidad de acceso: gratuita.
+- Nota: información correspondiente a la sesión actual; no se dispone de registro histórico adicional.
+
+## Entrada 3 – FASE 2: Preparación de la estructura del proyecto
+
+**Fecha:** 08/12/2026
+
+**Herramientas:** OpenCode, uv, Git, Python 3.13.7.
+
+### 1. Prompts e instrucciones.
+
+- El usuario inició la FASE 2 del proyecto Maze RL: preparación de la estructura inicial.
+- Objetivo: crear los cinco archivos del proyecto (main.py, maze.py, agent.py, training.py, visualization.py).
+- Instrucciones: cada archivo con responsabilidad diferenciada, imports justificados, docstrings breves, separación de responsabilidades, sin duplicación, sin dependencias circulares y estructura sencilla.
+- No implementar generación de laberinto, ni Q-Learning, ni entrenamiento, ni interfaz gráfica ni estadísticas.
+- No añadir funcionalidades no solicitadas, no cambiar decisiones técnicas sin consultar, no modificar la bitácora sin autorización y no inventar requisitos ni dependencias.
+
+### 2. Resultados obtenidos.
+
+- Se crearon los cinco archivos en la raíz del repositorio.
+- main.py incluye el punto de entrada (función main() y guard de ejecución).
+- maze.py, agent.py, training.py y visualization.py incluyen docstring con su responsabilidad futura.
+
+### 3. Errores detectados.
+
+- No se detectaron errores en esta fase.
+
+### 4. Correcciones realizadas.
+
+- No fue necesaria ninguna corrección, ya que los archivos se crearon sin código previo que actualizar.
+
+### 5. Decisiones propias.
+
+- Se mantuvo cada módulo con docstring únic y sin clases ni funciones placeholder, para evitar abstracciones innecesarias.
+- Se dejó la función main() sin lógica de ejecución hasta la fase de coordinación.
+- No se añadió lógica correspondiente a fases posteriores.
+
+**Herramientas utilizadas :** 
 
 - Herramienta utilizada: OpenCode (programación agéntica).
 - Modelo de IA: Flint 40B Free.
