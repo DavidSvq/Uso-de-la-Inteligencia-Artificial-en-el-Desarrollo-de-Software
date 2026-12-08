@@ -1,0 +1,200 @@
+# Bitácora de uso de herramientas de IA
+
+Este documento recoge el uso de herramientas de Inteligencia Artificial durante el desarrollo del proyecto Maze RL.
+
+Su finalidad es registrar las tareas delegadas a las herramientas de IA, los resultados obtenidos, los errores detectados, las correcciones aplicadas y las decisiones técnicas tomadas por el usuario.
+
+## Estructura de las entradas
+
+1. Prompts e instrucciones.
+2. Resultados obtenidos.
+3. Errores detectados.
+4. Correcciones realizadas.
+5. Decisiones propias.
+
+Cada entrada deberá identificar la fase o tarea, la fecha y las herramientas utilizadas.
+
+## Entrada 1 – FASE 1: Preparación del entorno de desarrollo (finalización)
+
+**Fecha:** 08/12/2026
+
+**Herramientas:** OpenCode, uv, Git, Python 3.13.7.
+
+### 1. Prompts e instrucciones.
+
+- El usuario solicitó finalizar la FASE 1 con dos objetivos: corregir y verificar definitivamente el entorno de desarrollo; crear y configurar BITACORA.md y adaptar README.md.
+- Instrucciones explícitas: leer AGENTS.md, respetarlo, no iniciar FASE 2, no implementar funcionalidades, no hacer commits ni cambiar rama, no modificar la bitácora sin autorización expresa.
+- El usuario definió versiones aprobadas (Python 3.13.7, Pygame 2.6.1, NumPy 2.5.5, uv 0.13.1, Git 2.49.0.windows.1) y los pasos de configuración, instalación y verificación.
+
+### 2. Resultados obtenidos.
+
+- Se detectó que el .venv usaba Python 3.14.8.
+- Se instaló Python 3.13.7 vía uv; se creó .python-version; se actualizó pyproject.toml; se recreó el .venv con Python 3.13.7.
+- Se instalaron Pygame 2.6.1 y NumPy 2.5.5; se verificaron imports, versión de Pygame y uv sync.
+
+### 3. Errores detectados.
+
+- El .venv utilizaba Python 3.14.8 en lugar del aprobado 3.13.7.
+- La instalación de Pygame 2.6.1 falló previamente al compilar; al migrar a Python 3.13.7, la instalación fue exitosa con paquete precompilado.
+
+### 4. Correcciones realizadas.
+
+- Actualización de pyproject.toml (requires-python = ">=3.13.7,<3.14").
+- Creación de .python-version (3.13.7).
+- Recreación del .venv con Python 3.13.7.
+- Regeneración de uv.lock y verificación con uv sync.
+
+### 5. Decisiones propias.
+
+- Se respetaron las versiones aprobadas sin cambios.
+- No se añadieron dependencias.
+- No se inició FASE 2 ni se implementó funcionalidad.
+- No se realizó commit ni cambio de rama.
+
+**Herramientas utilizadas :**
+
+- Herramienta utilizada: OpenCode (programación agéntica).
+- Modelo de IA: Flint 40B Free.
+- Proveedor del modelo: opencode.
+- Modalidad de acceso: gratuita.
+- Nota: información correspondiente a la sesión actual; no se dispone de registro histórico adicional.
+
+## Entrada 2 – Actualización de las instrucciones de registro de modelos de IA y mejora de la bitácora
+
+**Fecha:** 08/12/2026
+
+**Herramientas:** OpenCode, uv, Git, Python 3.13.7.
+
+### 1. Prompts e instrucciones.
+
+- Instrucciones proporcionadas a OpenCode para modificar AGENTS.md y revisar la entrada de la Fase 1 en BITACORA.md.
+
+### 2. Resultados obtenidos.
+
+- Cambios realizados en AGENTS.md y revisión de la documentación existente.
+
+### 3. Errores detectados.
+
+- Limitaciones del formato anterior de la bitácora, especialmente la ausencia de identificación de los modelos de IA utilizados.
+
+### 4. Correcciones realizadas.
+
+- Incorporación de instrucciones para registrar herramienta, modelo, proveedor y modalidad de acceso.
+
+### 5. Decisiones propias.
+
+- Decisión del usuario de ampliar la trazabilidad del uso de IA y diferenciar la herramienta del modelo utilizado.
+- No inventar información ni atribuir modelos que no puedan verificarse.
+
+**Herramientas utilizadas :** 
+
+- Herramienta utilizada: OpenCode (programación agéntica).
+- Modelo de IA: Flint 40B Free.
+- Proveedor del modelo: opencode.
+- Modalidad de acceso: gratuita.
+- Nota: información correspondiente a la sesión actual; no se dispone de registro histórico adicional.
+
+## Entrada 3 – FASE 2: Preparación de la estructura del proyecto
+
+**Fecha:** 08/12/2026
+
+**Herramientas:** OpenCode, uv, Git, Python 3.13.7.
+
+### 1. Prompts e instrucciones.
+
+- El usuario inició la FASE 2 del proyecto Maze RL: preparación de la estructura inicial.
+- Objetivo: crear los cinco archivos del proyecto (main.py, maze.py, agent.py, training.py, visualization.py).
+- Instrucciones: cada archivo con responsabilidad diferenciada, imports justificados, docstrings breves, separación de responsabilidades, sin duplicación, sin dependencias circulares y estructura sencilla.
+- No implementar generación de laberinto, ni Q-Learning, ni entrenamiento, ni interfaz gráfica ni estadísticas.
+- No añadir funcionalidades no solicitadas, no cambiar decisiones técnicas sin consultar, no modificar la bitácora sin autorización y no inventar requisitos ni dependencias.
+
+### 2. Resultados obtenidos.
+
+- Se crearon los cinco archivos en la raíz del repositorio.
+- main.py incluye el punto de entrada (función main() y guard de ejecución).
+- maze.py, agent.py, training.py y visualization.py incluyen docstring con su responsabilidad futura.
+
+### 3. Errores detectados.
+
+- No se detectaron errores en esta fase.
+
+### 4. Correcciones realizadas.
+
+- No fue necesaria ninguna corrección, ya que los archivos se crearon sin código previo que actualizar.
+
+### 5. Decisiones propias.
+
+- Se mantuvo cada módulo con docstring únic y sin clases ni funciones placeholder, para evitar abstracciones innecesarias.
+- Se dejó la función main() sin lógica de ejecución hasta la fase de coordinación.
+- No se añadió lógica correspondiente a fases posteriores.
+
+**Herramientas utilizadas :** 
+
+- Herramienta utilizada: OpenCode (programación agéntica).
+- Modelo de IA: Flint 40B Free.
+- Proveedor del modelo: opencode.
+- Modalidad de acceso: gratuita.
+- Nota: información correspondiente a la sesión actual; no se dispone de registro histórico adicional.
+
+## Entrada 4 – FASE 3: Desarrollo del generador de laberintos (implementación inicial y completitud)
+
+**Fecha:** 08/12/2026
+
+**Herramientas:** OpenCode (programación agéntica), uv, Python 3.13.7, NumPy 2.5.5.
+
+### 1. Prompts e instrucciones.
+
+**Prompt 1 (tarea inicial de Fase 3, transcrito):**
+- "Tarea: Implementación del algoritmo Recursive Backtracking
+Estamos trabajando en la Fase 3 – Desarrollo del generador de laberintos del proyecto Maze RL – Reinforcement Learning Demo.
+En esta primera tarea vamos a implementar exclusivamente el algoritmo Recursive Backtracking en el archivo maze.py.
+Objetivo: Implementar el algoritmo Recursive Backtracking como base para la futura generación de laberintos aleatorios.
+Alcance: Implementar el algoritmo Recursive Backtracking; mantener el código organizado y con responsabilidades claramente separadas; respetar la estructura y las convenciones existentes en el proyecto; utilizar las dependencias y tecnologías ya aprobadas.
+Restricciones: No implementar todavía la definición de la posición inicial y la meta. No implementar los movimientos del agente. No implementar la lógica de interacción del agente con las paredes. No desarrollar todavía otras funcionalidades de la Fase 3. No introducir dependencias adicionales. No modificar archivos ajenos al alcance de esta tarea, salvo que sea estrictamente necesario y se justifique.
+Comprobaciones: Verificar que la implementación del algoritmo funciona. Comprobar que genera una estructura de laberinto coherente. Ejecutar las comprobaciones pertinentes. Identificar cualquier limitación o problema detectado.
+Informe final: Resumen de los cambios realizados; explicación del funcionamiento de Recursive Backtracking; archivos creados o modificados; pruebas y comprobaciones ejecutadas y sus resultados; errores encontrados y soluciones aplicadas; modelo de IA utilizado, proveedor y modalidad de acceso, únicamente cuando puedan verificarse; propuesta de cómo abordar el siguiente subpunto.
+Importante: Esta tarea es una primera prueba de nuestra metodología de desarrollo incremental. No debes modificar BITACORA.md ni incorporar entradas. Cuando termines, prepara una propuesta de documentación de la actividad realizada, sin aplicarla, y espera mi autorización expresa."
+
+**Prompt 2 (completitud de Fase 3, transcrito):**
+- "Tarea: Completar la Fase 3 – Desarrollo del generador de laberintos
+Continuamos con el proyecto Maze RL – Reinforcement Learning Demo.
+Ya se ha realizado una primera tarea de esta fase: la implementación del algoritmo Recursive Backtracking en el archivo maze.py.
+Ahora debes completar el resto de la Fase 3, partiendo de la implementación existente y respetando las decisiones técnicas aprobadas.
+Objetivo general: Desarrollar un generador funcional de laberintos aleatorios de 10 × 10 casillas, garantizando que cada laberinto generado sea válido y que exista un camino entre la posición inicial y la meta. El desarrollo debe mantenerse principalmente en maze.py.
+Requisitos funcionales: revisar/reutilizar la implementación RB; generar laberintos aleatorios 10x10; mantener estructura de paredes y caminos; asegurar dimensiones; definir posición inicial y meta transitables; garantizar existencia de camino; implementar movimientos (arriba, abajo, izquierda, derecha) con representación clara y consulta de movimientos válidos; impedir atravesar paredes y salir de límites; rechazar movimientos inválidos; validar laberintos (dimensiones, inicio/meta transitables, camino existente, movimientos respetan paredes/límites); pruebas con diferentes generaciones aleatorias.
+Criterios: mantener separación de responsabilidades, nombres claros, comentarios útiles, evitar complejidad innecesaria, sin dependencias adicionales, respetar tecnologías/versiones aprobadas, mantener código preparado para futura integración con Q-Learning. No desarrollar interfaz gráfica ni implementar aprendizaje por refuerzo.
+Pruebas y comprobaciones: realizar pruebas necesarias con diferentes generaciones aleatorias y casos válidos/inválidos; usar herramientas disponibles sin añadir dependencias; ejecutar y comunicar resultados reales.
+Informe final obligatorio: resumen de funcionalidades, funcionamiento del generador, estructura/representación de posiciones y movimientos, archivos creados/modificados, pruebas y resultados, errores y correcciones, limitaciones, confirmación de cumplimiento de Fase 3, modelo/proveedor/modalidad cuando verificable.
+Documentación y bitácora: No modificar BITACORA.md. Preparar propuesta de entrada con los 5 apartados obligatorios cubriendo la primera implementación de RB y el trabajo de completitud de Fase 3. No inventar información. Esperar autorización expresa antes de modificar BITACORA.md."
+
+### 2. Resultados obtenidos.
+
+- **Parte 1 (implementación inicial de Recursive Backtracking):** se implementó en `maze.py` la clase `Maze` con `generate()` usando Recursive Backtracking con pila explícita, constantes `ROWS/COLS/PATH/WALL`, auxiliares (`_unvisited_neighbors`, `_is_inside`) y utilidades (`is_path`, `is_wall`, `to_ascii`). Se añadió parámetro opcional `seed` para reproducibilidad en pruebas.
+- **Comprobaciones parte 1 (ejecutadas con `uv run python -c ...`):** generación 10x10 (`shape=(10,10)`, `dtype=int8`, valores `[0,1]`, `start (0,0)` camino, 49 caminos/51 muros); reproducibilidad con misma semilla (idénticas) y distinta semilla (diferentes); conectividad BFS desde `(0,0)` 49/49 celdas camino alcanzables; prueba de 200 semillas (0-199) con resultado `all 200 seeds ok: True`, conteo de caminos min/max `49/49`.
+- **Parte 2 (completitud de Fase 3):** se amplió `maze.py` reutilizando el RB existente. Se añadieron/ajustaron: validación estricta de dimensiones 10x10 en constructor; `start=(0,0)` y `goal` por defecto `(8,8)` (coordenada nodo tallable en rejilla 10x10) con garantía de transitabilidad; `has_path()` (BFS), `validate()` y `_validate_generated_maze()`; acciones `UP/DOWN/LEFT/RIGHT` con `ACTION_NAMES` y `ACTION_DELTAS`; `in_bounds()`, `is_walkable()`, `get_valid_actions()`, `get_valid_moves()`, `can_move()`, `move()` (movimiento inválido por muro/límite devuelve la misma posición; acción/origen inválidos lanzan `ValueError`) y `step()` (devuelve `position`, `moved`, `hit_wall`, `reached_goal`). `to_ascii()` muestra `S` y `G`.
+- **Comprobaciones parte 2 (ejecutadas con `uv run python ...`):** comprobaciones rápidas de generación/ASCII/validación y de semántica de movimientos/errores; batería temporal de 36 comprobaciones automatizadas (script ejecutado y eliminado tras la verificación) con resultado final `== SUMMARY: 36/36 passed ==` (exit code 0). La batería cubrió dimensiones/valores, inicio/meta, camino BFS, conectividad 49/49, rechazos muro/límite/acción/origen inválido, movimiento válido, consistencia acciones-destinos, `step()` a meta, 200 generaciones aleatorias válidas, 198/200 laberintos únicos, determinismo por semilla y detección de casos inválidos por `validate()`.
+
+### 3. Errores detectados.
+
+- No se detectaron errores de ejecución en `maze.py` durante las comprobaciones.
+- Se detectó un error en el script temporal de verificación (condición booleana mal planteada en el caso "out-of-bounds rejected"), que produjo un falso negativo (`35/36`) en la primera ejecución de la batería.
+- Observación técnica (limitación de representación): en rejilla 10x10 el tallado 2-en-2 deja la última fila/columna (índice 9) como muro en los casos observados (49 caminos/51 muros). Se seleccionó meta por defecto `(8,8)` para asegurar transitabilidad y existencia de camino dentro de esa representación.
+
+### 4. Correcciones realizadas.
+
+- Se corrigió la condición del script temporal de verificación y se reejecutó la batería, obteniendo `36/36 passed`.
+- Se reforzó el constructor para rechazar dimensiones distintas de 10x10 (cumplimiento estricto de la configuración fija).
+- Se usó pila explícita en Recursive Backtracking para evitar dependencia del límite de recursión de Python.
+
+### 5. Decisiones propias.
+
+- El usuario definió el alcance de ambas tareas, las restricciones (sin GUI, sin Q-Learning, sin dependencias nuevas, no modificar `BITACORA.md` sin autorización) y solicitó validación/pruebas y reporte detallado.
+- Decisiones de implementación tomadas por la IA dentro de ese alcance (sujetas a revisión del usuario): usar `(0,0)` como inicio y `(8,8)` como meta por defecto en 10x10 por compatibilidad con el tallado 2-en-2; devolver la misma posición ante movimiento inválido por muro/límite y lanzar `ValueError` ante acción/origen inválido; añadir `step()` como envoltorio de apoyo para futura integración con Q-Learning (sin implementar Q-Learning). La representación final del borde en rejillas pares queda como punto a confirmar por el usuario si se desea otro comportamiento visual.
+
+**Herramientas utilizadas :** 
+
+- Herramienta utilizada: OpenCode (programación agéntica).
+- Modelo de IA: Big Pickle (`big-pickle`).
+- Proveedor del modelo: opencode.
+- Modalidad de acceso: gratuita.
+- Nota: información correspondiente al contexto verificable de la sesión; no se dispone de dato de modalidad de acceso.

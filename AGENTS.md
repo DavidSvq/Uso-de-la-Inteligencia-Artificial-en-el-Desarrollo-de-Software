@@ -296,32 +296,47 @@ Instrucciones obligatorias:
 Si existe alguna ambigüedad o falta una decisión técnica necesaria, deberá detenerse y consultar antes de continuar.
 
 
-### Registro en la bitácora de uso de IA
+### Documentación de uso de IA
 
-El proyecto deberá mantener una bitácora que recoja el uso de las herramientas de Inteligencia Artificial durante el desarrollo.
+El proyecto mantendrá dos documentos diferenciados para registrar el uso de herramientas de Inteligencia Artificial durante el desarrollo:
 
-Al finalizar cada tarea, el agente deberá:
+- `docs/REGISTROS.md`: trazabilidad técnica detallada de las intervenciones de IA.
+- `docs/BITACORA.md`: documentación académica del proceso de utilización de IA.
 
-- Informar de las tareas realizadas y los archivos modificados.
-- Resumir los prompts e instrucciones principales utilizados.
-- Indicar los errores encontrados, las propuestas incorrectas de la IA y cómo se resolvieron.
-- Documentar las decisiones técnicas relevantes y las correcciones realizadas por el usuario.
-- Proponer una entrada para la bitácora con la información correspondiente.
-
-**Actualización de la bitácora:**
-
-- El agente no deberá modificar directamente la bitácora sin autorización del usuario.
-- Al finalizar cada tarea, deberá presentar un resumen de la información que propone registrar.
-- Deberá esperar la confirmación expresa del usuario antes de incorporar la entrada.
-- Una vez aprobada, podrá actualizar el archivo de bitácora.
-- No deberá inventar prompts, errores, resultados ni decisiones que no se hayan producido realmente.
-
-La bitácora deberá mantenerse actualizada durante todo el desarrollo del proyecto.
+Ambos documentos deben mantenerse coherentes, sin inventar información y sin atribuir resultados a modelos que no puedan verificarse. Si una fecha, modelo, proveedor, modalidad de acceso u otro dato no puede confirmarse, se indicará expresamente como no verificable/no disponible.
 
 
-### Formato obligatorio de las entradas
+#### REGISTROS.md (trazabilidad técnica)
 
-Todas las entradas de BITACORA.md deberán seguir la estructura establecida en el README del proyecto:
+- **Ubicación:** `docs/REGISTROS.md`.
+- **Finalidad:** documentar detalladamente las intervenciones de IA durante el desarrollo, permitiendo reconstruir la evolución técnica del proyecto y conocer las intervenciones realizadas por las herramientas de IA.
+
+Cada registro debe recoger, cuando corresponda:
+
+- Fase y tarea.
+- Fecha.
+- Herramientas utilizadas.
+- Modelo de IA utilizado.
+- Proveedor.
+- Modalidad de acceso, cuando pueda verificarse.
+- Archivos creados, modificados o eliminados.
+- Descripción detallada de los cambios realizados.
+- Funcionalidades implementadas.
+- Pruebas ejecutadas y resultados.
+- Errores detectados y correcciones realizadas.
+- Problemas pendientes y limitaciones.
+- Decisiones técnicas y justificaciones.
+- Prompts e instrucciones relevantes.
+
+Los registros deben organizarse cronológicamente y diferenciarse por fase y tarea. No se deben confundir tareas planificadas con tareas ejecutadas.
+
+
+#### BITACORA.md (documentación académica)
+
+- **Ubicación:** `docs/BITACORA.md`.
+- **Finalidad:** documentar académicamente el proceso de utilización de IA durante el desarrollo.
+
+BITACORA.md mantiene su finalidad académica y debe respetar obligatoriamente los cinco apartados establecidos:
 
 1. Prompts e instrucciones.
 2. Resultados obtenidos.
@@ -329,9 +344,7 @@ Todas las entradas de BITACORA.md deberán seguir la estructura establecida en e
 4. Correcciones realizadas.
 5. Decisiones propias.
 
-Cada entrada deberá identificar la fase o tarea, la fecha y las herramientas utilizadas.
-
-Además, cuando sea posible, cada entrada deberá registrar información sobre las herramientas de IA utilizadas:
+Cada entrada deberá identificar la fase o tarea, la fecha y las herramientas utilizadas. Además, cuando pueda verificarse, deberá registrar:
 
 1. Nombre de la herramienta (OpenCode, ChatGPT, etc.).
 2. Nombre exacto del modelo de IA utilizado.
@@ -347,17 +360,20 @@ En particular, cuando se utilice OpenCode:
 
 No confundir OpenCode, que es la herramienta, con el modelo de IA que utiliza.
 
-Si el modelo no puede identificarse o verificarse, indicar expresamente que se desconoce. Nunca deducirlo ni inventarlo.
+Los prompts importantes deberán conservarse completos. Los prompts rutinarios podrán resumirse fielmente. No se permitirá sustituir estos apartados por una simple lista de tareas realizadas. La entrada deberá distinguir claramente entre las acciones realizadas por la IA y las decisiones tomadas por el usuario. Si alguno de los cinco apartados no tiene contenido relevante, se indicará expresamente, sin inventar información.
 
-Los prompts importantes deberán conservarse completos. Los prompts rutinarios podrán resumirse fielmente.
 
-No se permitirá sustituir estos apartados por una simple lista de tareas realizadas.
+#### Procedimiento de actualización al finalizar cada tarea
 
-La entrada deberá distinguir claramente entre las acciones realizadas por la IA y las decisiones tomadas por el usuario.
+Al finalizar cada tarea de desarrollo, el agente deberá:
 
-Si alguno de los cinco apartados no tiene contenido relevante, se indicará expresamente, sin inventar información.
+1. Informar de las tareas realizadas y los archivos modificados.
+2. Preparar una propuesta de actualización de `docs/REGISTROS.md`.
+3. Preparar una propuesta de actualización de `docs/BITACORA.md`.
+4. Presentar ambas propuestas por separado.
+5. Esperar autorización expresa del usuario antes de modificar cualquiera de los documentos.
 
-Al finalizar cada tarea, el agente presentará la entrada completa siguiendo este formato y esperará la aprobación del usuario antes de incorporarla a BITACORA.md.
+Una vez recibida la autorización expresa, podrá actualizar los documentos autorizados. No deberá modificar directamente `REGISTROS.md` ni `BITACORA.md` sin autorización del usuario. No deberá inventar prompts, errores, resultados, decisiones ni datos de modelos que no se hayan producido o no puedan verificarse.
 
 ## 12. Forma de trabajo
 
