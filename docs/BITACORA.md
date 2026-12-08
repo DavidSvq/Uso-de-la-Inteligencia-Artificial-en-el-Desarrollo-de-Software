@@ -198,3 +198,55 @@ Documentación y bitácora: No modificar BITACORA.md. Preparar propuesta de entr
 - Proveedor del modelo: opencode.
 - Modalidad de acceso: gratuita.
 - Nota: información correspondiente al contexto verificable de la sesión; no se dispone de dato de modalidad de acceso.
+
+## Entrada 5 – FASE 4: Implementación del agente Q-Learning
+
+**Fecha:** 08/12/2026
+
+**Herramientas:** OpenCode (programación agéntica), uv, Python 3.13.7, NumPy 2.5.5, unittest.
+
+### 1. Prompts e instrucciones.
+
+**Prompt del usuario (transcrito):**
+- "Tarea: Fase 4 – Implementación del agente Q-Learning
+Continuamos con el proyecto Maze RL – Reinforcement Learning Demo.
+La Fase 3 corresponde al desarrollo del generador de laberintos y se encuentra implementada previamente.
+Ahora vamos a desarrollar la Fase 4, cuyo objetivo es implementar el agente de aprendizaje por refuerzo mediante el algoritmo Q-Learning.
+1. Objetivo general: Implementar un agente Q-Learning en el archivo agent.py, capaz de aprender a desplazarse por el laberinto mediante la interacción con el entorno. El agente deberá utilizar una tabla Q para almacenar y actualizar los valores asociados a cada estado y acción.
+2. Requisitos funcionales: 2.1 tabla Q 10x10x4 (coordenadas + 4 acciones), inicializada correctamente. 2.2 estados (fila,columna) coherentes con maze.py. 2.3 acciones arriba/abajo/izquierda/derecha consistentes. 2.4 estrategia ε-greedy (explorar/explotar) respetando restricciones del entorno. 2.5 actualización Q-Learning Q(s,a)=Q(s,a)+α[r+γ max Q(s',a')-Q(s,a)] gestionando terminales. 2.6 recompensas/penalizaciones aprobadas (no inventar/modificar; si faltan, detener y proponer). 2.7 parámetros aprobados (α,γ,ε,decaimiento,ε mínimo; no inventar/modificar; si falta alguno, proponer). 2.8 integración con maze.py usando interfaces existentes, sin duplicar lógica de paredes/límites, sin modificar maze.py salvo necesidad justificada.
+3. Comprobaciones y pruebas unitarias: creación/dimensiones Q, estados, ε-greedy, exploración/explotación, actualización Q, terminales, recompensas/penalizaciones, movimientos válidos, y comprobar que la tabla Q cambia durante aprendizaje. Usar herramientas disponibles sin dependencias extra.
+4. Restricciones: archivo principal agent.py; sin GUI; sin sistema completo de entrenamiento automático; sin funcionalidades innecesarias; no modificar decisiones aprobadas; no inventar parámetros/recompensas; mantener código preparado para integración futura.
+5. Informe final: resumen, estructura Q, explicación ε-greedy, explicación actualización Q, parámetros/recompensas y procedencia, archivos creados/modificados, pruebas y resultados, errores/correcciones, limitaciones, confirmación cumplimiento Fase 4, modelo/proveedor/modalidad solo si verificable.
+6. Documentación: preparar propuestas de actualización de docs/REGISTROS.md y docs/BITACORA.md (5 apartados obligatorios), no modificarlos hasta autorización expresa; esperar revisión/aprobación antes de dar Fase 4 por terminada."
+
+### 2. Resultados obtenidos.
+
+- Se implementó `QLearningAgent` en `agent.py` con tabla Q de dimensiones `(10, 10, 4)` inicializada a ceros (`float64`), estados `(fila, columna)` y acciones `UP/DOWN/LEFT/RIGHT` coherentes con `maze.py`.
+- Se implementó ε-greedy (`select_action`) consultando `maze.get_valid_actions()` para respetar paredes/límites; incluye modo `greedy_only` para explotación pura y desempate aleatorio entre acciones con Q máximo empatado.
+- Se implementó la actualización Q-Learning (`update_q`) con la fórmula aprobada y tratamiento de estado terminal (`done=True` no incorpora valor futuro).
+- Se implementaron recompensas según `AGENTS.md` (`+100` meta, `-5` pared, `-1` movimiento válido) y decaimiento de epsilon con mínimo.
+- Se crearon pruebas unitarias en `tests/test_agent.py` y `tests/__init__.py`.
+- Pruebas ejecutadas con `uv run python -m unittest discover -s tests -v`: **Ran 20 tests in 0.052s / OK**.
+- Prueba rápida adicional con `uv run python -c ...`: forma de tabla `(10, 10, 4)` y selección de acción válida desde inicio `True`.
+
+### 3. Errores detectados.
+
+- Error en una prueba unitaria de desempate (usaba `start` con una sola acción válida en la semilla usada), lo que produjo un `skip` en la primera ejecución (`OK (skipped=1)`).
+- No se detectaron errores de ejecución en `agent.py` durante las pruebas ejecutadas.
+
+### 4. Correcciones realizadas.
+
+- Se ajustó la prueba de desempate para buscar un estado transitable con al menos 2 acciones válidas; se reejecutaron las pruebas y el resultado final fue `20/20 OK` (sin skips).
+
+### 5. Decisiones propias.
+
+- El usuario definió el alcance, restricciones y criterios de aceptación de la Fase 4; también indicó no modificar `docs/REGISTROS.md` ni `docs/BITACORA.md` sin autorización expresa.
+- Decisiones de implementación de la IA dentro del alcance aprobado: reutilizar constantes de acciones de `maze.py` para mantener coherencia; usar `numpy.random.default_rng(seed)` para reproducibilidad en pruebas; separar `calculate_reward()` y `step/move` (agente/entorno) manteniendo responsabilidades; no modificar `maze.py` al no ser necesario.
+
+**Herramientas utilizadas :** 
+
+- Herramienta utilizada: OpenCode (programación agéntica).
+- Modelo de IA: Big Pickle (`big-pickle`).
+- Proveedor del modelo: opencode.
+- Modalidad de acceso: no verificable/desconocida en esta sesión.
+- Nota: información correspondiente al contexto verificable de la sesión; no se dispone de dato de modalidad de acceso.
