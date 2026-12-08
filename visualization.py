@@ -252,19 +252,32 @@ class MazeApp:
     para que el bucle de Pygame no se bloquee.
     """
 
-    def __init__(self, maze=None):
+    def __init__(self, maze=None, agent=None):
         """Crea la ventana y prepara el primer laberinto.
 
         Args:
             maze: Laberinto ya generado (útil para pruebas). Si es ``None``,
                 se crea y genera un laberinto nuevo.
+            agent: Agente ya creado por la aplicación principal. Si es
+                ``None``, se crea uno nuevo sin conocimiento previo.
+
+        Raises:
+            ValueError: Si el agente no tiene las dimensiones del laberinto.
         """
         if maze is None:
             maze = Maze()
             maze.generate()
 
+        if agent is None:
+            agent = QLearningAgent()
+        elif agent.rows != maze.rows or agent.cols != maze.cols:
+            raise ValueError(
+                "El agente y el laberinto deben tener las mismas dimensiones: "
+                f"agente {agent.rows}x{agent.cols}, laberinto {maze.rows}x{maze.cols}."
+            )
+
         self.maze = maze
-        self.agent = QLearningAgent()
+        self.agent = agent
         self.agent_position = self.maze.start
 
         self.training_result = None
@@ -325,7 +338,8 @@ class MazeApp:
         self.learned_path = []
         self.learned_path_success = False
         self.learned_path_moves = 0
-        self.agent = QLearningAgent()
+        agent = QLearningAgent()
+        self.agent = agent
         self.agent_position = self.maze.start
         self.status = "running"
 
@@ -335,7 +349,8 @@ class MazeApp:
 
         def worker():
             try:
-                result = train(maze)
+                # Se entrena el agente creado por la aplicación (tabla Q nueva).
+                result = train(maze, agent=agent)
                 training_queue.put((result, None))
             except Exception as exc:  # La interfaz no debe quedarse esperando.
                 training_queue.put((None, exc))
@@ -448,7 +463,7 @@ class MazeApp:
         title = self.title_font.render(WINDOW_TITLE, True, COLOR_TEXT)
         self.screen.blit(title, (MAZE_ORIGIN[0], 20))
         subtitle = self.subtitle_font.render(
-            "Fase 6 - Visualización del aprendizaje", True, COLOR_MUTED
+            "Aprendizaje por refuerzo (Q-Learning)", True, COLOR_MUTED
         )
         self.screen.blit(subtitle, (MAZE_ORIGIN[0], 48))
 
@@ -672,9 +687,14 @@ class MazeApp:
         return y + len(lines) * line_height
 
 
-def run_visualization(maze=None):
-    """Crea y ejecuta la aplicación gráfica."""
-    app = MazeApp(maze=maze)
+def run_visualization(maze=None, agent=None):
+    """Crea y ejecuta la aplicación gráfica.
+
+    Args:
+        maze: Laberinto ya generado. Si es ``None``, se genera uno nuevo.
+        agent: Agente ya creado. Si es ``None``, se crea uno nuevo.
+    """
+    app = MazeApp(maze=maze, agent=agent)
     app.run()
     return app
 
