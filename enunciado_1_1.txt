@@ -1,0 +1,97 @@
+Introducción
+La inteligencia artificial ha pasado de ser un complemento puntual en el desarrollo de software a integrarse en todo el ciclo de vida de los proyectos informáticos. Hoy en día existen asistentes de programación agéntica (agent coding), entornos de desarrollo asistidos, herramientas para la planificación y gestión de tareas, sistemas de apoyo a la revisión de código, documentación y pruebas automatizadas.
+Sin embargo, incorporar estas herramientas sin criterio técnico puede generar deuda técnica, problemas de seguridad, alucinaciones no detectadas o dependencias innecesarias. En esta práctica combinarás la investigación crítica del ecosistema actual de herramientas de IA aplicadas a la informática con la construcción de una pequeña demo funcional desarrollada apoyándote en ellas, evaluando su impacto real en tu flujo de trabajo.
+Objetivos
+Explorar y clasificar herramientas actuales de IA aplicadas al ámbito informático (programación agéntica, gestión de proyectos, testing, documentación, arquitectura o análisis de datos).
+
+
+Analizar ventajas, limitaciones y riesgos (calidad del código, privacidad de datos, costes, alucinaciones y mantenibilidad) desde una perspectiva técnica.
+
+
+Aplicar un paradigma clásico de entrenamiento de IA (aprendizaje supervisado, no supervisado o por refuerzo) para resolver un problema concreto en una demo funcional, apoyándote en herramientas de IA durante el desarrollo.
+
+
+Utilizar GitHub como eje de trabajo y trazabilidad, organizando el repositorio, los cambios y el seguimiento del progreso de forma limpia y reproducible.
+
+
+Evaluar críticamente el proceso y el modelo, distinguiendo qué acelera la IA, dónde se requiere criterio humano y cómo se comporta el enfoque de aprendizaje elegido frente a sus limitaciones.
+
+
+Pasos
+Paso 0: Creación de repositorio de git para gestionar el proyecto
+Antes de investigar en detalle o programar la demo, configura tu espacio de trabajo en GitHub:
+Crea un repositorio (público o privado con acceso para el profesorado) con un nombre descriptivo del proyecto.
+
+
+Añade un README que describa:
+Aspectos típicos del proyecto
+Añade requisitos, instalación y pasos para ejecutar la demo
+Las herramientas de IA que vayas a usar y su propósito
+Descripción del problema que resuelves con tu proyecto
+Algoritmo elegido y su entrenamiento
+Apartado de bitácora de uso de las herramientas de IA.
+Paso 1: Investigación y mapeo de herramientas
+Selecciona cerca de 2 o 3 herramientas de IA relevantes para el ámbito informático, cubriendo al menos 2 categorías distintas (por ejemplo: agent coding / asistentes de código, gestión de proyectos y planificación, generación/ejecución de pruebas, documentación o soporte DevOps). Para cada herramienta, documenta:
+Propósito principal y categoría.
+
+
+Modo de integración en el flujo de trabajo (IDE, CLI, gestor de tareas, repositorio, etc.).
+
+
+Ventajas observables y limitaciones o riesgos técnicos.
+
+
+Paso 2: Definición del alcance de la demo
+Diseña un proyecto pequeño y realista que puedas completar en el tiempo asignado y que esté basado explícitamente en uno de estos tres paradigmas clásicos de entrenamiento:
+Aprendizaje supervisado: predicción o clasificación a partir de datos etiquetados (por ejemplo, clasificación de incidencias, predicción numérica o detección de fraude/riesgo en un conjunto de datos manejable).
+
+
+Aprendizaje no supervisado: descubrimiento de estructura o patrones sin etiquetas (por ejemplo, agrupación/segmentación de datos, detección de anomalías o reducción de dimensionalidad).
+
+
+Aprendizaje por refuerzo: un agente que interactúa con un entorno sencillo (simulación o entorno discreto/continuo ligero) mediante acciones, observaciones y una función de recompensa.
+
+
+Define:
+Problema que resuelve y funcionalidades mínimas (MVP).
+
+
+Qué herramientas de IA utilizarás en cada fase (planificación, escritura de código, depuración, pruebas o documentación).
+
+
+Paso 3: Desarrollo asistido y bitácora de uso
+Construye la demo empleando las herramientas seleccionadas y subiendo los avances a tu repositorio de GitHub. Durante el desarrollo, mantén un registro breve (bitácora) que recoja:
+Prompts o instrucciones clave y tareas delegadas a la IA (incluyendo apoyo para estructurar el entrenamiento, evaluación o entorno, si aplica).
+
+
+Errores, fallos de contexto o soluciones incorrectas propuestas por la IA (tanto en código general como en la lógica del paradigma) y cómo las detectaste y corregiste.
+
+
+Decisiones de diseño, ajustes de datos/recompensa o refactorizaciones tomadas por ti.
+
+
+Paso 4: Verificación y demostración
+Comprueba que la demo funciona de principio a fin sin errores bloqueantes e incluye una forma clara de probarla (instrucciones de ejecución, casos de prueba o capturas/vídeo).
+Documenta la prueba mediante capturas de pantalla o un vídeo.
+Entrega
+La entrega deberá realizarse a través del campus virtual antes de la fecha indicada e incluir los siguientes elementos(usando la nomenclatura habitual 1_1_Apellido1_Apellido2_Nombre.formato):
+Enlace al repositorio en un TXT
+Memoria técnica (PDF extraída del README.md, máx. 4–6 páginas) que recoja todo lo solicitado en los pasos 0 a 4:
+
+
+Repositorio y aspectos básicos del proyecto: nombre/estructura del repositorio en GitHub, descripción general, requisitos, instalación y pasos para ejecutar la demo.
+
+
+Investigación de herramientas: tabla comparativa y análisis de las herramientas seleccionadas (categoría, propósito, integración en el flujo de trabajo, ventajas y limitaciones/riesgos).
+
+
+Alcance y paradigma clásico: problema resuelto, MVP, paradigma elegido (supervisado, no supervisado o por refuerzo), algoritmo, datos/entorno, entrenamiento y qué herramientas de IA se emplean en cada fase.
+
+
+Bitácora de uso de IA y decisiones técnicas: prompts o tareas delegadas, incidencias/errores detectados y corregidos, decisiones propias de diseño/datos/recompensa y lecciones aprendidas.
+
+
+Verificación y demostración: documentación de funcionamiento.
+
+
+Código fuente (archivo .zip).
