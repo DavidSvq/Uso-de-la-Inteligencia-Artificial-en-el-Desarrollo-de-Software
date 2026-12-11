@@ -310,5 +310,142 @@ class TestTrainingIntegration(unittest.TestCase):
         self.assertTrue(all(isinstance(r, float) for r in result["episode_rewards"]))
 
 
+class TestTrainingEdgeCasesAndConvergence(unittest.TestCase):
+    def test_run_episode_zero_max_moves(self):
+        maze = Maze(seed=1)
+        maze.generate()
+        agent = QLearningAgent(seed=1)
+        before = agent.q_table.copy()
+
+        res = run_episode(agent, maze, max_moves=0, learn=True, greedy=False)
+        self.assertFalse(res["success"])
+        self.assertFalse(res["reached_goal"])
+        self.assertEqual(res["moves"], 0)
+        self.assertEqual(res["total_reward"], 0.0)
+        self.assertTrue(np.array_equal(before, agent.q_table))
+
+    def test_run_episode_reaches_adjacent_goal_in_one_move(self):
+        maze = Maze(seed=0)
+        maze.grid.fill(1)  # WALL
+        maze.grid[0, 0] = 0  # PATH
+        maze.grid[0, 1] = 0  # PATH
+        maze.start = (0, 0)
+        maze.goal = (0, 1)
+
+        agent = QLearningAgent(epsilon=0.0, seed=0)
+        res = run_episode(agent, maze, max_moves=100, learn=True, greedy=False)
+
+        self.assertTrue(res["success"])
+        self.assertTrue(res["reached_goal"])
+        self.assertEqual(res["moves"], 1)
+        self.assertEqual(res["total_reward"], 100.0)
+
+    def test_run_episode_greedy_ignores_high_epsilon(self):
+        maze = Maze(seed=0)
+        maze.grid.fill(1)
+        # Camino lineal: (0,0) -> (0,1) -> (0,2)
+        maze.grid[0, 0] = 0
+        maze.grid[0, 1] = 0
+        maze.grid[0, 2] = 0
+        maze.start = (0, 0)
+        maze.goal = (0, 2)
+
+        agent = QLearningAgent(epsilon=1.0, seed=0)
+        # RIGHT = 3
+        agent.set_q_value((0, 0), 3, 10.0)
+        agent.set_q_value((0, 1), 3, 10.0)
+
+        res = run_episode(agent, maze, max_moves=10, learn=False, greedy=True)
+        self.assertTrue(res["success"])
+        self.assertEqual(res["moves"], 2)
+        self.assertEqual(res["total_reward"], -1.0 + 100.0)
+
+    def test_train_zero_episodes_returns_empty_stats(self):
+        maze = Maze(seed=10)
+        maze.generate()
+        result = train(maze, max_episodes=0, seed=10)
+
+        self.assertEqual(result["episodes_executed"], 0)
+        self.assertEqual(result["episodes"], [])
+        self.assertEqual(result["episode_rewards"], [])
+        self.assertEqual(result["episode_moves"], [])
+        self.assertEqual(result["episode_successes"], [])
+        self.assertEqual(result["epsilon_history"], [])
+        self.assertEqual(result["evaluation_successes"], [])
+        self.assertEqual(result["consecutive_successes_history"], [])
+        self.assertEqual(result["consecutive_successes"], 0)
+        self.assertEqual(result["successful_training_episodes"], 0)
+        self.assertFalse(result["solved"])
+        self.assertEqual(result["stop_reason"], "max_episodes")
+        self.assertTrue(result["reached_max_episodes"])
+        self.assertEqual(result["final_epsilon"], 1.0)
+
+    def test_train_is_reproducible_with_same_seed(self):
+        maze = Maze(seed=15)
+        maze.generate()
+
+        r1 = train(maze, max_episodes=25, max_moves_per_episode=40, seed=99)
+        r2 = train(maze, max_episodes=25, max_moves_per_episode=40, seed=99)
+
+        self.assertEqual(r1["episodes_executed"], r2["episodes_executed"])
+        self.assertEqual(r1["episode_rewards"], r2["episode_rewards"])
+        self.assertEqual(r1["episode_moves"], r2["episode_moves"])
+        self.assertEqual(r1["epsilon_history"], r2["epsilon_history"])
+        self.assertTrue(np.array_equal(r1["agent"].q_table, r2["agent"].q_table))
+
+    def test_train_episode_numbering_and_epsilon_schedule(self):
+        maze = Maze(seed=16)
+        maze.generate()
+        result = train(maze, max_episodes=15, max_moves_per_episode=10, seed=16)
+
+        for idx, record in enumerate(result["episodes"], start=1):
+            self.assertEqual(record["episode"], idx)
+            expected_eps = max(0.01, 1.0 * (0.995 ** idx))
+            self.assertAlmostEqual(record["epsilon_after_episode"], expected_eps, places=10)
+
+    def test_solved_on_exact_last_episode_marks_reached_max_episodes_false(self):
+        maze = Maze(seed=17)
+        maze.generate()
+        ok = {"success": True, "moves": 5, "total_reward": 95.0, "reached_goal": True}
+        with patch("training.run_episode", return_value=ok), patch(
+            "training.evaluate_greedy", return_value=ok
+        ):
+            result = train(
+                maze,
+                max_episodes=5,
+                max_moves_per_episode=10,
+                consecutive_successes_to_stop=5,
+                seed=1,
+            )
+
+        self.assertTrue(result["solved"])
+        self.assertEqual(result["episodes_executed"], 5)
+        self.assertEqual(result["stop_reason"], "consecutive_greedy_successes")
+        self.assertFalse(result["reached_max_episodes"])
+
+    def test_rejects_agent_with_only_rows_or_only_cols_mismatch(self):
+        maze = Maze(seed=18)
+        maze.generate()
+        with self.assertRaises(ValueError):
+            train(maze, max_episodes=1, agent=QLearningAgent(rows=9, cols=10))
+        with self.assertRaises(ValueError):
+            train(maze, max_episodes=1, agent=QLearningAgent(rows=10, cols=9))
+
+    def test_real_convergence_on_generated_maze(self):
+        """Entrenamiento real completo sobre un laberinto 10x10 debe converger."""
+        maze = Maze(seed=3)
+        maze.generate()
+        result = train(maze, seed=3)
+
+        self.assertTrue(result["solved"])
+        self.assertEqual(result["stop_reason"], "consecutive_greedy_successes")
+        self.assertEqual(result["consecutive_successes"], CONSECUTIVE_SUCCESSES_TO_STOP)
+        self.assertLessEqual(result["episodes_executed"], MAX_EPISODES)
+
+        eval_res = evaluate_greedy(result["agent"], maze)
+        self.assertTrue(eval_res["success"])
+        self.assertGreater(eval_res["total_reward"], 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()

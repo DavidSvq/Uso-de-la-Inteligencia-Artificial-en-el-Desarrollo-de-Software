@@ -24,16 +24,26 @@ from training import MAX_MOVES_PER_EPISODE
 from visualization import (
     CELL_SIZE,
     COLOR_AGENT,
+    COLOR_BACKGROUND,
     COLOR_GOAL,
     COLOR_LEARNED_PATH,
     COLOR_PATH,
     COLOR_START,
     COLOR_WALL,
+    FPS,
+    MAZE_HEIGHT,
+    MAZE_ORIGIN,
+    MAZE_WIDTH,
+    STATUS_COLORS,
+    STATUS_LABELS,
+    WINDOW_HEIGHT,
+    WINDOW_WIDTH,
     MazeApp,
     build_greedy_path,
     build_statistics_view,
     cell_rect,
     get_cell_base_color,
+    run_visualization,
 )
 
 
@@ -463,6 +473,244 @@ class TestMazeApp(unittest.TestCase):
                 time.sleep(0.005)
 
             self.assertFalse(self.app.is_training())
+
+
+class TestVisualizationConstantsAndHelpers(unittest.TestCase):
+    def test_layout_and_color_constants_are_valid(self):
+        self.assertEqual(MAZE_WIDTH, CELL_SIZE * COLS)
+        self.assertEqual(MAZE_HEIGHT, CELL_SIZE * ROWS)
+        self.assertGreater(WINDOW_WIDTH, MAZE_WIDTH)
+        self.assertGreater(WINDOW_HEIGHT, MAZE_HEIGHT)
+        self.assertGreater(FPS, 0)
+
+        for color in (
+            COLOR_BACKGROUND,
+            COLOR_WALL,
+            COLOR_PATH,
+            COLOR_START,
+            COLOR_GOAL,
+            COLOR_AGENT,
+            COLOR_LEARNED_PATH,
+        ):
+            self.assertEqual(len(color), 3)
+            self.assertTrue(all(0 <= c <= 255 for c in color))
+
+        self.assertEqual(set(STATUS_LABELS.keys()), {"pending", "running", "finished", "solved"})
+        self.assertEqual(set(STATUS_COLORS.keys()), {"pending", "running", "finished", "solved"})
+
+    def test_cell_rect_coordinates_and_non_overlap(self):
+        r00 = cell_rect(0, 0)
+        self.assertEqual(r00.topleft, MAZE_ORIGIN)
+        r35 = cell_rect(3, 5)
+        self.assertEqual(r35.left, MAZE_ORIGIN[0] + 5 * CELL_SIZE)
+        self.assertEqual(r35.top, MAZE_ORIGIN[1] + 3 * CELL_SIZE)
+
+        rects = [cell_rect(r, c) for r in range(ROWS) for c in range(COLS)]
+        for i, rect in enumerate(rects):
+            for other in rects[i + 1 :]:
+                self.assertFalse(rect.colliderect(other))
+
+    def test_wall_keeps_priority_even_if_in_learned_path(self):
+        maze = make_maze(seed=42)
+        wall = find_cell(maze, lambda pos: maze.is_wall(*pos))
+        self.assertEqual(get_cell_base_color(*wall, maze, frozenset({wall})), COLOR_WALL)
+
+    def test_build_greedy_path_zero_moves(self):
+        maze = make_maze(seed=42)
+        agent = make_guided_agent(maze)
+        info = build_greedy_path(agent, maze, max_moves=0)
+
+        self.assertFalse(info["success"])
+        self.assertEqual(info["moves"], 0)
+        self.assertEqual(info["path"], [maze.start])
+        self.assertEqual(info["total_reward"], 0.0)
+        self.assertIsNone(info["error"])
+
+    def test_build_greedy_path_catches_value_error_on_isolated_start(self):
+        maze = Maze(seed=0)
+        maze.grid.fill(1)  # WALL
+        maze.grid[0, 0] = 0  # start aislado sin vecinos transitables
+        agent = QLearningAgent(epsilon=0.0, seed=0)
+
+        info = build_greedy_path(agent, maze, max_moves=10)
+        self.assertFalse(info["success"])
+        self.assertIsNotNone(info["error"])
+        self.assertEqual(info["moves"], 0)
+        self.assertEqual(info["path"], [maze.start])
+
+    def test_build_greedy_path_steps_are_contiguous_and_reward_exact(self):
+        maze = make_maze(seed=42)
+        agent = make_guided_agent(maze)
+        info = build_greedy_path(agent, maze)
+
+        self.assertTrue(info["success"])
+        for a, b in zip(info["path"], info["path"][1:]):
+            manhattan = abs(a[0] - b[0]) + abs(a[1] - b[1])
+            self.assertEqual(manhattan, 1)
+        expected_reward = (info["moves"] - 1) * (-1.0) + 100.0
+        self.assertAlmostEqual(info["total_reward"], expected_reward)
+
+    def test_statistics_view_edge_cases(self):
+        maze = make_maze(seed=42)
+
+        # finished con recorrido válido aunque solved=False
+        res = make_training_result(maze, solved=False)
+        view = build_statistics_view(res, "finished", learned_path_success=True, learned_path_moves=14)
+        self.assertIn("ha encontrado un recorrido válido", view["result"])
+        self.assertEqual(view["path"], "Recorrido aprendido: 14 movimientos")
+
+        # training_result sin episodios
+        res_empty = dict(res)
+        res_empty["episodes"] = []
+        view_empty = build_statistics_view(res_empty, "finished", learned_path_success=False)
+        self.assertEqual(view_empty["last_moves"], "—")
+        self.assertEqual(view_empty["reward"], "—")
+
+        # estado desconocido usa el nombre tal cual
+        view_unknown = build_statistics_view(None, "custom_status")
+        self.assertEqual(view_unknown["status"], "custom_status")
+
+        # running tiene prioridad sobre error
+        view_running = build_statistics_view(res, "running", error="Error previo")
+        self.assertIn("en curso", view_running["result"])
+
+
+class TestMazeAppExtended(unittest.TestCase):
+    def setUp(self):
+        self.maze = make_maze(seed=42)
+        self.app = MazeApp(maze=self.maze)
+
+    def tearDown(self):
+        self.app.close()
+
+    def test_default_constructor_generates_valid_maze_and_agent(self):
+        self.app.close()
+        self.app = MazeApp()
+        self.assertTrue(self.app.maze.validate()["ok"])
+        self.assertEqual(self.app.agent.q_table.shape, (ROWS, COLS, 4))
+        self.assertEqual(self.app.agent_position, self.app.maze.start)
+
+    def test_constructor_rejects_incompatible_agent_dimensions(self):
+        with self.assertRaises(ValueError):
+            MazeApp(maze=self.maze, agent=QLearningAgent(rows=5, cols=5))
+
+    def test_escape_key_stops_application(self):
+        pygame.event.clear()
+        pygame.event.post(pygame.event.Event(pygame.KEYDOWN, {"key": pygame.K_ESCAPE}))
+        self.app.handle_events()
+        self.assertFalse(self.app.running)
+
+    def test_non_left_click_and_outside_click_do_not_trigger_buttons(self):
+        pygame.event.clear()
+        with patch.object(self.app, "start_training") as mock_start, patch.object(
+            self.app, "new_maze"
+        ) as mock_new:
+            # Clic derecho sobre el botón de entrenar
+            pygame.event.post(
+                pygame.event.Event(
+                    pygame.MOUSEBUTTONDOWN,
+                    {"button": 3, "pos": self.app.training_button_rect.center},
+                )
+            )
+            # Clic izquierdo fuera de los botones (esquina superior izquierda)
+            pygame.event.post(
+                pygame.event.Event(
+                    pygame.MOUSEBUTTONDOWN,
+                    {"button": 1, "pos": (0, 0)},
+                )
+            )
+            self.app.handle_events()
+            mock_start.assert_not_called()
+            mock_new.assert_not_called()
+
+    def test_poll_training_noop_when_idle(self):
+        self.assertEqual(self.app.status, "pending")
+        self.app.poll_training()
+        self.assertEqual(self.app.status, "pending")
+
+    def test_poll_training_handles_worker_exception_cleanly(self):
+        with patch("visualization.train", side_effect=RuntimeError("fallo en hilo")):
+            self.app.start_training()
+            deadline = time.monotonic() + 3.0
+            while self.app.is_training() and time.monotonic() < deadline:
+                self.app.poll_training()
+                time.sleep(0.005)
+
+        self.assertFalse(self.app.is_training())
+        self.assertEqual(self.app.status, "finished")
+        self.assertIn("RuntimeError", self.app.training_error)
+        self.assertIn("fallo en hilo", self.app.training_error)
+        self.assertEqual(self.app.agent_position, self.maze.start)
+        self.app.render()
+
+    def test_poll_training_handles_build_greedy_path_exception(self):
+        result = make_training_result(self.maze, solved=True)
+        with patch("visualization.train", return_value=result), patch(
+            "visualization.build_greedy_path", side_effect=RuntimeError("error ruta")
+        ):
+            self.app.start_training()
+            deadline = time.monotonic() + 3.0
+            while self.app.is_training() and time.monotonic() < deadline:
+                self.app.poll_training()
+                time.sleep(0.005)
+
+        self.assertEqual(self.app.status, "finished")
+        self.assertIn("error ruta", self.app.training_error)
+        self.assertEqual(self.app.agent_position, self.maze.start)
+        self.app.render()
+
+    def test_poll_training_unsolved_with_and_without_valid_path(self):
+        # Caso 1: solved=False pero el agente guiado sí llega a la meta
+        result_ok_path = make_training_result(self.maze, solved=False)
+        with patch("visualization.train", return_value=result_ok_path):
+            self.app.start_training()
+            deadline = time.monotonic() + 3.0
+            while self.app.is_training() and time.monotonic() < deadline:
+                self.app.poll_training()
+                time.sleep(0.005)
+
+        self.assertEqual(self.app.status, "finished")
+        self.assertTrue(self.app.learned_path_success)
+        self.assertEqual(self.app.agent_position, self.maze.goal)
+        self.app.render()
+
+        # Caso 2: solved=False y build_greedy_path falla
+        with patch("visualization.train", return_value=result_ok_path), patch(
+            "visualization.build_greedy_path",
+            return_value={"success": False, "path": [self.maze.start], "moves": 0, "total_reward": 0.0, "error": None},
+        ):
+            self.app.start_training()
+            deadline = time.monotonic() + 3.0
+            while self.app.is_training() and time.monotonic() < deadline:
+                self.app.poll_training()
+                time.sleep(0.005)
+
+        self.assertEqual(self.app.status, "finished")
+        self.assertFalse(self.app.learned_path_success)
+        self.assertEqual(self.app.learned_path, [])
+        self.assertEqual(self.app.agent_position, self.maze.start)
+        self.app.render()
+
+    def test_draw_text_wrapped_handles_empty_multiline_and_truncation(self):
+        y0 = 100
+        # Texto vacío no avanza Y
+        y_empty = self.app._draw_text_wrapped("", self.app.small_font, (0, 0, 0), 10, y0, 120, 18)
+        self.assertEqual(y_empty, y0)
+
+        # Texto largo con max_lines=2 se recorta exactamente a 2 líneas
+        long_text = " ".join(["palabra"] * 40)
+        y_trunc = self.app._draw_text_wrapped(
+            long_text, self.app.small_font, (0, 0, 0), 10, y0, 80, 20, max_lines=2
+        )
+        self.assertEqual(y_trunc, y0 + 2 * 20)
+
+    def test_run_visualization_creates_and_runs_app(self):
+        with patch("visualization.MazeApp") as mock_app_cls:
+            instance = mock_app_cls.return_value
+            returned = run_visualization(maze=self.maze, agent=self.app.agent)
+            self.assertIs(returned, instance)
+            mock_app_cls.assert_called_once_with(maze=self.maze, agent=self.app.agent)
+            instance.run.assert_called_once_with()
 
 
 if __name__ == "__main__":

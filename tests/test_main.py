@@ -201,5 +201,89 @@ class TestApplicationTrainingFlow(unittest.TestCase):
         self.assertTrue(self.app.maze.validate()["ok"])
 
 
+class TestMainFactoriesAndLifecycleExtended(unittest.TestCase):
+    def test_create_maze_without_seed_returns_valid_maze(self):
+        maze = create_maze()
+        self.assertTrue(maze.validate()["ok"])
+        self.assertTrue(maze.has_path())
+
+    def test_create_agent_with_seed_is_reproducible(self):
+        maze = create_maze(seed=5)
+        a1 = create_agent(seed=123)
+        a2 = create_agent(seed=123)
+        seq1 = [a1.select_action(maze.start, maze) for _ in range(15)]
+        seq2 = [a2.select_action(maze.start, maze) for _ in range(15)]
+        self.assertEqual(seq1, seq2)
+
+    def test_create_application_default_and_partial_args(self):
+        # Sin argumentos
+        app1 = create_application()
+        try:
+            self.assertTrue(app1.maze.validate()["ok"])
+            self.assertEqual(app1.agent.q_table.shape, (ROWS, COLS, 4))
+            self.assertTrue(np.all(app1.agent.q_table == 0.0))
+        finally:
+            app1.close()
+
+        # Solo maze
+        maze = create_maze(seed=8)
+        app2 = create_application(maze=maze)
+        try:
+            self.assertIs(app2.maze, maze)
+            self.assertTrue(np.all(app2.agent.q_table == 0.0))
+        finally:
+            app2.close()
+
+        # Solo agent
+        agent = create_agent(seed=8)
+        app3 = create_application(agent=agent)
+        try:
+            self.assertIs(app3.agent, agent)
+            self.assertTrue(app3.maze.validate()["ok"])
+        finally:
+            app3.close()
+
+    def test_full_ui_event_cycle_start_new_maze_and_escape(self):
+        app = create_application(maze=create_maze(seed=9), agent=create_agent(seed=9))
+        try:
+            with patch("visualization.train", side_effect=fast_train):
+                # 1) Clic en Iniciar entrenamiento
+                pygame.event.clear()
+                pygame.event.post(
+                    pygame.event.Event(
+                        pygame.MOUSEBUTTONDOWN,
+                        {"button": 1, "pos": app.training_button_rect.center},
+                    )
+                )
+                app.handle_events()
+                self.assertTrue(app.is_training())
+                app.render()
+                wait_for_training(app)
+                self.assertFalse(app.is_training())
+                app.render()
+
+            # 2) Clic en Nuevo laberinto
+            old_maze = app.maze
+            pygame.event.clear()
+            pygame.event.post(
+                pygame.event.Event(
+                    pygame.MOUSEBUTTONDOWN,
+                    {"button": 1, "pos": app.new_maze_button_rect.center},
+                )
+            )
+            app.handle_events()
+            self.assertIsNot(app.maze, old_maze)
+            self.assertEqual(app.status, "pending")
+            app.render()
+
+            # 3) Tecla ESC cierra la aplicación
+            pygame.event.clear()
+            pygame.event.post(pygame.event.Event(pygame.KEYDOWN, {"key": pygame.K_ESCAPE}))
+            app.handle_events()
+            self.assertFalse(app.running)
+        finally:
+            app.close()
+
+
 if __name__ == "__main__":
     unittest.main()

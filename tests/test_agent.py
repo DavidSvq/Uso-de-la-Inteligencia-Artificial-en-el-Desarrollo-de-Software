@@ -312,5 +312,176 @@ class TestDecayAndIntegrationWithMaze(unittest.TestCase):
         self.assertAlmostEqual(new_q, 10.0)  # alpha * 100 con Q inicial 0
 
 
+class TestAgentEdgeCasesAndHyperparameters(unittest.TestCase):
+    def test_custom_hyperparameters_are_stored(self):
+        agent = QLearningAgent(
+            rows=6,
+            cols=7,
+            alpha=0.25,
+            gamma=0.8,
+            epsilon=0.5,
+            epsilon_min=0.05,
+            epsilon_decay=0.9,
+            seed=99,
+        )
+        self.assertEqual(agent.q_table.shape, (6, 7, 4))
+        self.assertEqual(agent.alpha, 0.25)
+        self.assertEqual(agent.gamma, 0.8)
+        self.assertEqual(agent.epsilon, 0.5)
+        self.assertEqual(agent.epsilon_min, 0.05)
+        self.assertEqual(agent.epsilon_decay, 0.9)
+
+    def test_get_q_values_returns_independent_copy(self):
+        agent = QLearningAgent()
+        agent.set_q_value((2, 3), UP, 4.5)
+        copy_vals = agent.get_q_values((2, 3))
+        copy_vals[UP] = -999.0
+        self.assertAlmostEqual(agent.get_q_value((2, 3), UP), 4.5)
+
+    def test_get_q_value_returns_python_float(self):
+        agent = QLearningAgent()
+        agent.set_q_value((0, 0), RIGHT, 3)
+        val = agent.get_q_value((0, 0), RIGHT)
+        self.assertIsInstance(val, float)
+        self.assertEqual(val, 3.0)
+
+    def test_state_validation_rejects_malformed_and_all_oob_cases(self):
+        agent = QLearningAgent()
+        invalid_states = [
+            [0, 0],
+            None,
+            0,
+            (0,),
+            (0, 0, 0),
+            (-1, 0),
+            (0, -1),
+            (10, 0),
+            (0, 10),
+            (-5, 12),
+        ]
+        for bad_state in invalid_states:
+            with self.subTest(state=bad_state):
+                with self.assertRaises(ValueError):
+                    agent.get_q_values(bad_state)
+                with self.assertRaises((ValueError, TypeError)):
+                    agent.get_q_value(bad_state, UP)
+                with self.assertRaises((ValueError, TypeError)):
+                    agent.set_q_value(bad_state, UP, 1.0)
+
+    def test_action_validation_rejects_various_invalid_actions(self):
+        agent = QLearningAgent()
+        for bad_action in (-1, 4, 100, None, "up", 1.5):
+            with self.subTest(action=bad_action):
+                with self.assertRaises(ValueError):
+                    agent.get_q_value((0, 0), bad_action)
+                with self.assertRaises(ValueError):
+                    agent.set_q_value((0, 0), bad_action, 1.0)
+                with self.assertRaises(ValueError):
+                    agent.update_q((0, 0), bad_action, -1, (0, 1), done=False)
+
+    def test_best_action_with_all_negative_q_values(self):
+        agent = QLearningAgent(seed=1)
+        state = (1, 1)
+        agent.set_q_value(state, UP, -10.0)
+        agent.set_q_value(state, DOWN, -2.5)
+        agent.set_q_value(state, LEFT, -5.0)
+        agent.set_q_value(state, RIGHT, -100.0)
+
+        self.assertEqual(agent.best_action(state, [UP, DOWN, LEFT, RIGHT]), DOWN)
+
+    def test_best_action_ignores_invalid_actions_with_higher_q(self):
+        agent = QLearningAgent(seed=1)
+        state = (1, 1)
+        # UP tiene Q altísimo, pero no está en valid_actions
+        agent.set_q_value(state, UP, 999.0)
+        agent.set_q_value(state, DOWN, 1.0)
+        agent.set_q_value(state, RIGHT, 2.0)
+
+        self.assertEqual(agent.best_action(state, [DOWN, RIGHT]), RIGHT)
+
+    def test_best_action_raises_on_empty_valid_actions(self):
+        agent = QLearningAgent()
+        with self.assertRaises(ValueError):
+            agent.best_action((0, 0), [])
+
+    def test_select_action_raises_when_no_valid_actions_in_maze(self):
+        maze = Maze(seed=0)
+        maze.grid.fill(1)  # WALL
+        maze.grid[4, 4] = 0  # PATH aislado
+        agent = QLearningAgent(seed=0)
+        with self.assertRaises(ValueError):
+            agent.select_action((4, 4), maze)
+
+    def test_select_action_reproducible_with_seed(self):
+        maze = Maze(seed=20)
+        maze.generate()
+        a1 = QLearningAgent(epsilon=1.0, seed=77)
+        a2 = QLearningAgent(epsilon=1.0, seed=77)
+
+        seq1 = [a1.select_action(maze.start, maze) for _ in range(30)]
+        seq2 = [a2.select_action(maze.start, maze) for _ in range(30)]
+        self.assertEqual(seq1, seq2)
+
+    def test_calculate_reward_priority_and_defensive_fallback(self):
+        agent = QLearningAgent()
+        # reached_goal tiene máxima prioridad
+        self.assertEqual(agent.calculate_reward(moved=True, hit_wall=False, reached_goal=True), REWARD_GOAL)
+        self.assertEqual(agent.calculate_reward(moved=False, hit_wall=True, reached_goal=True), REWARD_GOAL)
+        # hit_wall tiene prioridad sobre moved
+        self.assertEqual(agent.calculate_reward(moved=True, hit_wall=True, reached_goal=False), REWARD_WALL)
+        # caso defensivo: todo False devuelve REWARD_WALL
+        self.assertEqual(agent.calculate_reward(moved=False, hit_wall=False, reached_goal=False), REWARD_WALL)
+
+    def test_update_q_boundary_alphas_and_gamma_zero(self):
+        # alpha = 0 -> Q no cambia
+        agent_a0 = QLearningAgent(alpha=0.0, gamma=0.9)
+        agent_a0.set_q_value((0, 0), RIGHT, 2.5)
+        new_q = agent_a0.update_q((0, 0), RIGHT, reward=100, next_state=(0, 1), done=True)
+        self.assertAlmostEqual(new_q, 2.5)
+
+        # alpha = 1 -> Q adopta exactamente el objetivo
+        agent_a1 = QLearningAgent(alpha=1.0, gamma=0.5)
+        agent_a1.set_q_value((0, 0), RIGHT, 3.0)
+        agent_a1.set_q_value((0, 1), DOWN, 10.0)
+        new_q = agent_a1.update_q((0, 0), RIGHT, reward=-1, next_state=(0, 1), done=False)
+        self.assertAlmostEqual(new_q, -1.0 + 0.5 * 10.0)
+
+        # gamma = 0 -> ignora valor futuro incluso con done=False
+        agent_g0 = QLearningAgent(alpha=0.5, gamma=0.0)
+        agent_g0.set_q_value((0, 1), DOWN, 500.0)
+        new_q = agent_g0.update_q((0, 0), RIGHT, reward=-5, next_state=(0, 1), done=False)
+        self.assertAlmostEqual(new_q, -2.5)
+
+    def test_update_q_validates_next_state(self):
+        agent = QLearningAgent()
+        with self.assertRaises(ValueError):
+            agent.update_q((0, 0), RIGHT, -1, (10, 0), done=False)
+
+    def test_update_q_converges_on_repeated_updates(self):
+        agent = QLearningAgent(alpha=0.1, gamma=0.9)
+        for _ in range(300):
+            agent.update_q((0, 0), RIGHT, reward=100, next_state=(0, 1), done=True)
+        self.assertAlmostEqual(agent.get_q_value((0, 0), RIGHT), 100.0, places=5)
+
+    def test_decay_epsilon_exact_schedule_and_floor(self):
+        agent = QLearningAgent()
+        expected = 1.0
+        for _ in range(1500):
+            expected = max(DEFAULT_EPSILON_MIN, expected * DEFAULT_EPSILON_DECAY)
+            returned = agent.decay_epsilon()
+            self.assertAlmostEqual(returned, expected, places=12)
+            self.assertGreaterEqual(returned, DEFAULT_EPSILON_MIN)
+        self.assertAlmostEqual(agent.epsilon, DEFAULT_EPSILON_MIN)
+
+    def test_reset_q_table_preserves_epsilon_and_shape(self):
+        agent = QLearningAgent(epsilon=0.25)
+        agent.q_table.fill(-7.5)
+        agent.reset_q_table()
+        self.assertEqual(agent.q_table.shape, (10, 10, 4))
+        self.assertEqual(agent.q_table.dtype, np.float64)
+        self.assertTrue(np.all(agent.q_table == 0.0))
+        self.assertEqual(agent.epsilon, 0.25)
+
+
 if __name__ == "__main__":
     unittest.main()

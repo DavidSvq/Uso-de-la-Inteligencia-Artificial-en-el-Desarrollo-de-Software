@@ -254,16 +254,56 @@ Las entradas se incorporarán al BITACORA.md después de la revisión y aprobaci
 
 ## 11. Verificación y demostración
 
+El proyecto cuenta con una batería de pruebas automatizadas basada en `unittest` (biblioteca estándar de Python, sin dependencias adicionales) ubicada en la carpeta `tests/`.
+
+### Módulos de prueba incluidos
+
+- `tests/test_maze.py`: pruebas unitarias y de estrés (100 laberintos aleatorios) del generador *Recursive Backtracking*, límites, movimientos, conectividad BFS, validación y salida ASCII.
+- `tests/test_agent.py`: pruebas de la tabla Q, hiperparámetros, recompensas, estrategia ε-greedy, ecuación de actualización Q-Learning, decaimiento de ε y casos límite.
+- `tests/test_training.py`: pruebas de episodios, evaluación *greedy*, criterios de parada (2.000 episodios y 100 éxitos consecutivos), reproducibilidad, reinicio de tabla Q y convergencia real.
+- `tests/test_visualization.py`: pruebas de la interfaz Pygame en modo *headless* (`SDL_VIDEODRIVER=dummy`), colores, reconstrucción de recorrido, estadísticas, eventos de teclado/ratón y manejo de errores en hilo de fondo.
+- `tests/test_main.py`: pruebas del punto de entrada, factorías y ciclo completo de eventos de la aplicación.
+- `tests/test_integration_e2e.py`: pruebas de integración extremo a extremo (sin *mocks*) que verifican el flujo completo de generación, entrenamiento real, recorrido aprendido y reinicio con nuevo laberinto.
+
+### Cómo ejecutar los tests
+
+Desde la raíz del proyecto, utilizando `uv` (gestor de entorno y dependencias del proyecto):
+
+- **Ejecutar toda la batería de tests (modo detallado):**
+
+```powershell
+uv run python -m unittest discover -s tests -v
+```
+
+- **Ejecutar un archivo de tests concreto:**
+
+```powershell
+uv run python -m unittest tests/test_maze.py -v
+uv run python -m unittest tests/test_agent.py -v
+uv run python -m unittest tests/test_training.py -v
+uv run python -m unittest tests/test_visualization.py -v
+uv run python -m unittest tests/test_main.py -v
+uv run python -m unittest tests/test_integration_e2e.py -v
+```
+
+- **Ejecutar una clase o un test individual:**
+
+```powershell
+uv run python -m unittest tests.test_maze.TestMazeGeneration -v
+uv run python -m unittest tests.test_maze.TestMazeGeneration.test_stress_100_random_mazes_are_valid_and_solvable -v
+```
+
+- **Alternativa usando directamente el entorno virtual `.venv` (si ya está creado):**
+
+```powershell
+.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+> **Nota:** Las pruebas de visualización e integración configuran automáticamente `SDL_VIDEODRIVER=dummy` y `SDL_AUDIODRIVER=dummy`, por lo que pueden ejecutarse sin abrir ventanas gráficas.
+
+### Capturas de pantalla o vídeo de demostración
+
 **Pendiente de completar.**
-
-Se documentarán las pruebas realizadas para comprobar el funcionamiento de la aplicación.
-
-Se incluirán:
-
-- Casos de prueba.
-- Resultados obtenidos.
-- Capturas de pantalla o vídeo de demostración.
-- Incidencias detectadas y soluciones aplicadas.
 
 ## 12. Evaluación y conclusiones
 
@@ -282,7 +322,7 @@ Se realizará una valoración final del proyecto teniendo en cuenta:
 
 **Estado del proyecto:** En fase inicial de configuración del repositorio.
 
-**Autor:** David Romero.
+**Autores:** David Romero y Endika Perez.
 
 **Fecha de inicio:** 07/12/2026
 **Fecha de fin:** Pendiente de completar.
