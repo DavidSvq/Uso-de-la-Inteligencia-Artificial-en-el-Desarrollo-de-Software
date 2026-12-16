@@ -127,8 +127,8 @@ Se ha optado por utilizar tecnologías sencillas y adecuadas para las caracterí
 | Herramienta | Categoría | Finalidad |
 |---|---|---|
 | ChatGPT (versión web) | Asistente conversacional de IA | Apoyo en consultas técnicas, investigación y resolución de dudas. |
-| OpenCode| Programación agéntica | Desarrollo, depuración, testing, documentación y revisión de código.|
-| Pendiente | Pendiente | Pendiente |
+| OpenCode | Programación agéntica | Desarrollo, depuración, testing, documentación y revisión de código. |
+| Antigravity (con Gemini) | Entorno de desarrollo agéntico | Ampliación de pruebas automatizadas, verificación E2E y redacción de documentación. |
 
 ### ChatGPT
 
@@ -201,36 +201,121 @@ En este proyecto se utilizará para desarrollar la demo, generar y ejecutar prue
 - Es necesario revisar y validar el código generado.
 - La privacidad depende también del proveedor del modelo utilizado.
 
+### Antigravity (con Gemini)
+
+**Categoría:** Programación asistida y entorno de desarrollo agéntico (*Agent Coding*).
+
+**Propósito principal:**
+
+Antigravity es un entorno de desarrollo con agente de inteligencia artificial desarrollado por Google, impulsado por modelos de la familia Gemini. Permite analizar el repositorio completo, editar archivos, ejecutar comandos y pruebas automatizadas, y asistir en tareas de verificación y documentación técnica.
+
+**Integración en el flujo de trabajo:**
+
+En este proyecto se ha utilizado directamente sobre el espacio de trabajo local junto con modelos Gemini para ampliar la batería de pruebas automatizadas (pasando de 65 a 147 tests con `unittest`, incluyendo pruebas de estrés y de integración extremo a extremo), revisar el estado del repositorio y completar la documentación final en `README.md`.
+
+**Ventajas:**
+- Integración directa con el repositorio, la terminal y las herramientas de verificación.
+- Rapidez para analizar múltiples módulos y generar pruebas exhaustivas sin añadir dependencias externas.
+- Capacidad de ejecutar la batería de tests y corregir fallos de forma iterativa.
+- Seguimiento de las directrices del proyecto definidas en `AGENTS.md`.
+
+**Limitaciones y riesgos:**
+- Las propuestas de código y documentación requieren siempre revisión y validación humana.
+- Dependencia de la disponibilidad del servicio y del modelo seleccionado.
+- Puede introducir suposiciones incorrectas si no se contrastan con la ejecución real del código y los tests.
+- Es necesario supervisar los comandos ejecutados y controlar la información compartida en el entorno.
+
 ## 6. Requisitos del proyecto
 
-**Pendiente de definir.**
+Para ejecutar y probar la aplicación se requieren los siguientes elementos:
 
-En este apartado se indicarán los requisitos de software y hardware necesarios para ejecutar la aplicación.
-
-Se incluirán, cuando corresponda:
-
-- Versión del lenguaje de programación.
-- Dependencias y bibliotecas necesarias.
-- Herramientas de desarrollo.
-- Requisitos adicionales.
+- **Sistema operativo:** Windows (entorno utilizado para el desarrollo y la verificación del proyecto).
+- **Lenguaje de programación:** Python `3.13.7` (especificado como `>=3.13.7,<3.14` en `pyproject.toml` y fijado en `.python-version`).
+- **Dependencias de Python:**
+  - `pygame == 2.6.1` (interfaz gráfica y gestión de eventos).
+  - `numpy == 2.5.5` (gestión matricial de la tabla Q).
+- **Gestión de entorno y paquetes:** `uv` (gestor del entorno virtual `.venv/` y sincronización reproducible a partir de `pyproject.toml` y `uv.lock`).
+- **Control de versiones:** Git (`2.49.0.windows.1`).
+- **Requisitos de hardware:** Ordenador convencional con entorno gráfico compatible con SDL/Pygame. No se requiere tarjeta gráfica dedicada ni aceleración por GPU.
 
 ## 7. Instalación
 
-**Pendiente de completar cuando se defina la tecnología del proyecto.**
+Sigue estos pasos desde la terminal (PowerShell) para preparar el proyecto en local:
 
-Se documentarán los pasos necesarios para descargar el código fuente, instalar las dependencias y preparar el entorno de ejecución.
+1. **Clonar el repositorio:**
+
+```powershell
+git clone https://github.com/DavidSvq/Uso-de-la-Inteligencia-Artificial-en-el-Desarrollo-de-Software.git
+cd Uso-de-la-Inteligencia-Artificial-en-el-Desarrollo-de-Software
+```
+
+2. **Instalar `uv` (si no está instalado en el sistema):**
+
+```powershell
+winget install --id=astral-sh.uv -e
+```
+
+3. **Crear el entorno virtual e instalar las dependencias exactas del proyecto:**
+
+```powershell
+uv sync
+```
+
+Este comando crea automáticamente el entorno virtual en `.venv/` con la versión de Python configurada (`3.13.7`) e instala `pygame 2.6.1` y `numpy 2.5.5` respetando el archivo `uv.lock`.
 
 ## 8. Ejecución de la demo
 
-**Pendiente de completar.**
+Para iniciar la aplicación gráfica desde la raíz del proyecto, ejecuta:
 
-Se incluirán las instrucciones necesarias para ejecutar la aplicación y comprobar sus funcionalidades principales.
+```powershell
+uv run python main.py
+```
+
+Alternativamente, si el entorno virtual `.venv` ya está creado:
+
+```powershell
+.venv\Scripts\python.exe main.py
+```
+
+### Uso de la interfaz
+
+- Al arrancar, la aplicación genera un laberinto aleatorio de 10 × 10 casillas con solución garantizada y muestra los elementos diferenciados por color: caminos transitables (blanco), paredes (oscuro), posición inicial (`I`, azul), meta (`M`, verde) y agente (amarillo).
+- **Botón `Iniciar entrenamiento`:** lanza automáticamente el entrenamiento Q-Learning en un hilo en segundo plano sin bloquear la ventana. Al terminar, muestra el recorrido aprendido en azul claro (evaluado mediante política de explotación) y las estadísticas del proceso (estado, episodios ejecutados, movimientos y si se alcanzó la meta).
+- **Botón `Nuevo laberinto`:** genera un nuevo laberinto aleatorio y reinicia por completo el agente y su tabla Q desde cero (disponible cuando no hay un entrenamiento en curso).
+- **Cierre de la aplicación:** se puede cerrar mediante el botón de cierre de la ventana o pulsando la tecla `Esc`.
 
 ## 9. Estructura del repositorio
 
-**Pendiente de definir durante el desarrollo.**
-
-La estructura definitiva del repositorio se documentará conforme se incorporen los archivos, módulos, datos y documentación del proyecto.
+```text
+Uso-de-la-Inteligencia-Artificial-en-el-Desarrollo-de-Software/
+│
+├── .venv/                       # Entorno virtual local gestionado por uv (excluido de Git)
+├── docs/
+│   ├── BITACORA.md              # Documentación académica del uso de herramientas de IA
+│   └── REGISTROS.md             # Trazabilidad técnica detallada de las intervenciones de IA
+├── tests/
+│   ├── __init__.py
+│   ├── test_maze.py             # Pruebas unitarias y de estrés del generador de laberintos
+│   ├── test_agent.py            # Pruebas de la tabla Q, recompensas y algoritmo Q-Learning
+│   ├── test_training.py         # Pruebas de episodios, criterios de parada y convergencia
+│   ├── test_visualization.py    # Pruebas de la interfaz Pygame en modo headless
+│   ├── test_main.py             # Pruebas del punto de entrada y ciclo de vida
+│   └── test_integration_e2e.py  # Pruebas de integración extremo a extremo sin mocks
+│
+├── main.py                      # Punto de entrada y coordinación general de la aplicación
+├── maze.py                      # Generación del laberinto (Recursive Backtracking) y entorno
+├── agent.py                     # Implementación del agente y algoritmo Q-Learning
+├── training.py                  # Bucle de episodios, evaluación greedy y criterios de parada
+├── visualization.py             # Interfaz gráfica con Pygame y panel de estadísticas
+│
+├── pyproject.toml               # Configuración del proyecto y dependencias aprobadas
+├── uv.lock                      # Versiones exactas bloqueadas para reproducibilidad
+├── .python-version              # Versión de Python fijada para el entorno (3.13.7)
+├── .gitignore                   # Archivos y carpetas excluidos del repositorio
+├── AGENTS.md                    # Reglas e instrucciones para agentes de programación IA
+├── LICENSE                      # Licencia del proyecto (MIT)
+└── README.md                    # Documentación general del proyecto
+```
 
 ## 10. Bitácora de uso de herramientas de IA
 
@@ -238,7 +323,7 @@ Durante el desarrollo se mantendrá un registro de la utilización de las herram
 
 Este documento tiene como finalidad registrar las tareas delegadas a las herramientas de IA, los resultados obtenidos, los errores detectados, las correcciones aplicadas y las decisiones técnicas tomadas durante el desarrollo del proyecto.
 
-El registro detallado de las entradas se encuentra en el archivo [BITACORA.md](/docs/BITACORA.md).
+El registro detallado de las entradas se encuentra en el archivo [BITACORA.md](/docs/BITACORA.md), complementado con la trazabilidad técnica en [REGISTROS.md](/docs/REGISTROS.md).
 
 Cada entrada deberá incluir los cinco apartados obligatorios:
 
@@ -303,26 +388,22 @@ uv run python -m unittest tests.test_maze.TestMazeGeneration.test_stress_100_ran
 
 ### Capturas de pantalla o vídeo de demostración
 
-**Pendiente de completar.**
+La demostración visual puede ejecutarse directamente en local con `uv run python main.py`, mostrando el laberinto 10 × 10, los botones de control, el recorrido aprendido en azul claro y el panel lateral de estadísticas. *(Si se desea incluir material gráfico estático en la entrega, pueden añadirse capturas o un enlace a vídeo en este apartado).*
 
 ## 12. Evaluación y conclusiones
 
-**Pendiente de completar.**
-
-Se realizará una valoración final del proyecto teniendo en cuenta:
-
-- Calidad y funcionamiento de la demo.
-- Resultados del algoritmo de aprendizaje seleccionado.
-- Utilidad real de las herramientas de IA.
-- Ventajas y limitaciones observadas.
-- Riesgos relacionados con privacidad, seguridad y mantenibilidad.
-- Importancia de la supervisión y el criterio humano durante el desarrollo.
+- **Calidad y funcionamiento de la demo:** Se ha construido una aplicación funcional, clara y modular, con separación de responsabilidades entre generación del laberinto (`maze.py`), agente (`agent.py`), entrenamiento (`training.py`), interfaz gráfica (`visualization.py`) y punto de entrada (`main.py`). La estabilidad del código está respaldada por 147 pruebas automatizadas con `unittest` (unitarias, de estrés y de integración extremo a extremo).
+- **Resultados del algoritmo de aprendizaje seleccionado:** El algoritmo Q-Learning con estrategia ε-greedy y el sistema de recompensas definido (+100 meta, -5 pared, -1 movimiento válido) permite que el agente aprenda rutas válidas y cortas en laberintos aleatorios de 10 × 10 de forma rápida. Como limitación inherente a los parámetros fijos, en determinados laberintos o semillas el agente puede no alcanzar el criterio de parada temprana de 100 éxitos consecutivos antes de agotar los 2.000 episodios máximos.
+- **Utilidad real de las herramientas de IA:** La combinación de herramientas resultó complementaria a lo largo del ciclo de vida: ChatGPT facilitó la investigación inicial y resolución de dudas; OpenCode permitió desarrollar de forma incremental los módulos del proyecto siguiendo `AGENTS.md`; y Antigravity con Gemini agilizó la ampliación de la batería de pruebas y la finalización de la documentación.
+- **Ventajas y limitaciones observadas:** Las principales ventajas han sido la velocidad de implementación, la generación sistemática de casos de prueba y la coherencia estructural del código. Entre las limitaciones se han detectado desajustes iniciales de entorno (como la versión de Python en `.venv`), errores en firmas de *mocks* al integrar módulos y casos límite en tests que requirieron ajuste manual o iteración guiada.
+- **Riesgos relacionados con privacidad, seguridad y mantenibilidad:** El uso de agentes que modifican archivos y ejecutan comandos exige supervisar permisos, controlar la información compartida con proveedores externos y evitar que la IA introduzca dependencias o refactorizaciones no solicitadas que dificulten el mantenimiento.
+- **Importancia de la supervisión y el criterio humano durante el desarrollo:** Establecer reglas explícitas en `AGENTS.md`, trabajar por fases aprobadas, revisar cada cambio y validar el resultado con pruebas reales ha sido determinante para mantener el control del diseño y garantizar la fiabilidad de la demo final.
 
 ---
 
-**Estado del proyecto:** En fase inicial de configuración del repositorio.
+**Estado del proyecto:** Finalizado (aplicación funcional, batería de 147 pruebas automatizadas y documentación completada).
 
 **Autores:** David Romero y Endika Perez.
 
 **Fecha de inicio:** 07/12/2026
-**Fecha de fin:** Pendiente de completar.
+**Fecha de fin:** 16/12/2026
